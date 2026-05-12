@@ -18,6 +18,16 @@ export default function LoginPage() {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("your-project-id")) {
+      // Mock login to let the user test the UI without real credentials
+      const displayName = name || email.split('@')[0] || "User";
+      localStorage.setItem("mockUser", JSON.stringify({ name: displayName, email: email, isAdmin: true }));
+      window.dispatchEvent(new Event("auth-change"));
+      router.push("/");
+      router.refresh();
+      return;
+    }
+
     if (!supabase) {
       setError("Database connection not configured. Please add Supabase keys to .env.local");
       return;

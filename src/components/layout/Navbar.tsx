@@ -146,9 +146,7 @@ export default function Navbar() {
             </Link>
           )}
 
-          <Link href="/contact" className="text-[13px] font-bold text-white bg-[#0050d1] hover:bg-[#003d9e] px-6 py-2.5 rounded-sm transition-colors">
-            Free Demo
-          </Link>
+
         </div>
 
         {/* Mobile Toggle */}
@@ -182,7 +180,7 @@ export default function Navbar() {
             <Link href="/login" className="font-bold text-[#0050d1] text-lg">Login</Link>
           )}
           <div className="flex flex-col gap-3 pt-6 border-t border-gray-100">
-            <Link href="/contact" className="bg-[#0050d1] text-white text-center py-3.5 font-bold rounded-sm">Free Demo</Link>
+
             <a href="https://wa.me/919440502488" className="bg-[#25D366] text-white text-center py-3.5 font-bold rounded-sm">WhatsApp Us</a>
           </div>
         </div>
