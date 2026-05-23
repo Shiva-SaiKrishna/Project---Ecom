@@ -125,6 +125,17 @@ export default function CartPage() {
           JSON.stringify([...existingHistory, ...newSales]),
         );
 
+        // Save to Customer Profile History
+        const customerOrders = JSON.parse(localStorage.getItem("customer_orders") || "[]");
+        const newOrder = {
+          orderId: mockOrderId,
+          items: cart.map(i => ({ name: i.name, quantity: i.quantity, price: i.price })),
+          total: typeof cartTotal === 'string' ? cartTotal : `₹${cartTotal}`,
+          date: new Date().toISOString(),
+          userEmail: user?.email || "guest"
+        };
+        localStorage.setItem("customer_orders", JSON.stringify([newOrder, ...customerOrders]));
+
         clearCart();
 
         // 3. WhatsApp Notification

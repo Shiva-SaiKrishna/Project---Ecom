@@ -15,6 +15,7 @@ import {
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
+  const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const supabase = createClient();
@@ -36,6 +37,15 @@ export default function ProfilePage() {
           .eq("id", user.id)
           .single();
         setProfile(profileData);
+
+        // Load orders from local storage
+        const allOrders = JSON.parse(
+          localStorage.getItem("customer_orders") || "[]",
+        );
+        const userOrders = allOrders.filter(
+          (o: any) => o.userEmail === user.email,
+        );
+        setOrders(userOrders);
       } else {
         router.push("/login");
       }
@@ -114,32 +124,43 @@ export default function ProfilePage() {
               </h3>
 
               <div className="space-y-4">
-                {/* Mock Order for UI */}
-                <div className="p-6 bg-gray-50 border border-gray-100 flex items-center justify-between group cursor-pointer hover:border-[#0050d1] transition-all">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white flex items-center justify-center border border-gray-200">
-                      <Clock className="w-6 h-6 text-gray-300" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                        Order #SC-1001
-                      </p>
-                      <h4 className="text-sm font-black text-[#1a1a1a] uppercase">
-                        Sample Order
-                      </h4>
-                    </div>
+                {orders.length === 0 ? (
+                  <div className="p-12 text-center text-gray-400 border-2 border-dashed border-gray-100 font-bold uppercase tracking-widest text-xs">
+                    You haven't placed any orders yet
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-black text-[#0050d1]">₹0.00</p>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase">
-                      Processing
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-12 text-center text-gray-400 border-2 border-dashed border-gray-100 font-bold uppercase tracking-widest text-xs">
-                  No real orders yet
-                </div>
+                ) : (
+                  orders.map((order, idx) => (
+                    <div
+                      key={idx}
+                      className="p-6 bg-gray-50 border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between group cursor-pointer hover:border-[#0050d1] transition-all gap-4"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-white flex items-center justify-center border border-gray-200 shrink-0">
+                          <Package className="w-6 h-6 text-[#0050d1]" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                            Order {order.orderId} •{" "}
+                            {new Date(order.date).toLocaleDateString()}
+                          </p>
+                          <h4 className="text-sm font-black text-[#1a1a1a] uppercase mt-1">
+                            {order.items
+                              .map((i: any) => `${i.name} (x${i.quantity})`)
+                              .join(", ")}
+                          </h4>
+                        </div>
+                      </div>
+                      <div className="text-left md:text-right w-full md:w-auto mt-2 md:mt-0">
+                        <p className="text-lg font-black text-[#0050d1]">
+                          {order.total}
+                        </p>
+                        <p className="text-[10px] font-bold text-green-600 uppercase mt-1 bg-green-100 inline-block px-2 py-1 rounded-sm">
+                          Completed
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
