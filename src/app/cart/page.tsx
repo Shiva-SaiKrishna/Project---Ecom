@@ -19,6 +19,7 @@ import { useCart } from "@/context/CartContext";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useState, useEffect } from "react";
+import * as XLSX from "xlsx";
 
 export default function CartPage() {
   const {
@@ -84,9 +85,49 @@ export default function CartPage() {
     if (localStorage.getItem("mockUser") || !supabase) {
       setTimeout(() => {
         setIsOrdered(true);
-        clearCart();
 
         const mockOrderId = "ORD-" + Math.floor(Math.random() * 100000);
+
+        // 1. Generate Excel Receipt
+        const excelData = cart.map((item) => ({
+          "Order ID": mockOrderId,
+          "Item Name": item.name,
+          Quantity: item.quantity,
+          Price: item.price,
+          Total:
+            typeof item.price === "number"
+              ? item.price * item.quantity
+              : item.price,
+          Date: new Date().toLocaleDateString(),
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Receipt");
+        XLSX.writeFile(wb, `Receipt_${mockOrderId}.xlsx`);
+
+        // 2. Save to Admin CRM History
+        const existingHistory = JSON.parse(
+          localStorage.getItem("crm_sales") || "[]",
+        );
+        const newSales = cart.map((item) => ({
+          id: Math.random().toString(36).substr(2, 9),
+          customerName:
+            user?.user_metadata?.full_name || user?.email || "Online Customer",
+          phone: "Online Order",
+          item: item.name,
+          quantity: item.quantity,
+          price: typeof item.price === "number" ? item.price : 0,
+          date: new Date().toISOString(),
+        }));
+        localStorage.setItem(
+          "crm_sales",
+          JSON.stringify([...existingHistory, ...newSales]),
+        );
+
+        clearCart();
+
+        // 3. WhatsApp Notification
         const whatsappMsg = `New Order Placed! Order ID: ${mockOrderId}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
         window.open(
           `https://wa.me/919440502488?text=${encodeURIComponent(whatsappMsg)}`,
@@ -281,10 +322,20 @@ export default function CartPage() {
                   {paymentMethod === "upi" && (
                     <div className="text-center space-y-4">
                       <div className="w-56 h-auto mx-auto p-2 border-2 border-gray-200 rounded-lg flex flex-col items-center justify-center relative overflow-hidden bg-white shadow-sm">
-                         <Image src="/phonepe-qr.jpg" alt="PhonePe QR Code" width={400} height={600} className="w-full h-auto object-contain rounded-sm" />
+                        <Image
+                          src="/phonepe-qr.jpg"
+                          alt="PhonePe QR Code"
+                          width={400}
+                          height={600}
+                          className="w-full h-auto object-contain rounded-sm"
+                        />
                       </div>
-                      <p className="text-sm font-bold text-gray-600">Scan to pay with PhonePe</p>
-                      <p className="text-xs text-gray-400">Or use GPay, Paytm, BHIM</p>
+                      <p className="text-sm font-bold text-gray-600">
+                        Scan to pay with PhonePe
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        Or use GPay, Paytm, BHIM
+                      </p>
                     </div>
                   )}
 
