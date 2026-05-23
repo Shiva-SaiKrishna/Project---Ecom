@@ -88,18 +88,39 @@ export default function FeaturedProducts() {
 
         if (data && data.length > 0) {
           // Format DB products for UI
-          const formatted = data.map((p) => ({
-            id: p.id,
-            name: p.name,
-            tag: p.category || "New",
-            tagColor: "#0050d1",
-            image: "/ease-1000.png", // Use default image if none provided
-            rating: 5.0,
-            features: p.description
-              ? [p.description]
-              : ["High Quality", "Warranty"],
-            price: p.price > 0 ? `₹${p.price}` : "Call for Price",
-          }));
+          const formatted = data.map((p) => {
+            let img = "/ease-1000.png"; // Default
+            if (p.name.toLowerCase().includes("inx")) img = "/inx-4000.png";
+            else if (p.name.toLowerCase().includes("laserjet"))
+              img = "/hp_laserjet_m126nw.png";
+            else if (p.name.toLowerCase().includes("camera"))
+              img = "/cpplus_dome_camera.png";
+            else if (p.name.toLowerCase().includes("laptop"))
+              img = "/cat_laptops.png";
+
+            return {
+              id: p.id,
+              name: p.name,
+              tag: p.category || "New",
+              tagColor:
+                p.category === "Best Seller"
+                  ? "#cc0000"
+                  : p.category === "Security"
+                    ? "#6a1b9a"
+                    : p.category === "Popular"
+                      ? "#2e7d32"
+                      : "#0050d1",
+              image: img,
+              rating: 5.0,
+              features: p.description
+                ? p.description.split(",").map((f: string) => f.trim()) // Split comma-separated features
+                : ["High Quality", "Warranty"],
+              price:
+                p.price > 0
+                  ? `₹${p.price.toLocaleString("en-IN")}`
+                  : "Call for Price",
+            };
+          });
           setProducts(formatted);
         } else {
           setProducts(defaultProducts);

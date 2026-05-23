@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 interface CartItem {
-  id: number;
+  id: string | number;
   name: string;
   price: string;
   image: string;
@@ -16,8 +16,8 @@ interface CartContextType {
   addToCart: (
     product: any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
   ) => void;
-  removeFromCart: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
+  removeFromCart: (productId: string | number) => void;
+  updateQuantity: (productId: string | number, quantity: number) => void;
   clearCart: () => void;
   cartCount: number;
   cartTotal: string;
@@ -72,11 +72,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const removeFromCart = (productId: number) => {
+  const removeFromCart = (productId: string | number) => {
     setCart((prev) => prev.filter((item) => item.id !== productId));
   };
 
-  const updateQuantity = (productId: number, quantity: number) => {
+  const updateQuantity = (productId: string | number, quantity: number) => {
     if (quantity < 1) return;
     setCart((prev) =>
       prev.map((item) =>
