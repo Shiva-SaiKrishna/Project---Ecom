@@ -24,38 +24,63 @@ export default function ProfilePage() {
     const checkUser = async () => {
       if (!supabase) {
         setLoading(false);
+        router.push("/login");
         return;
       }
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        setUser(user);
-        const { data: profileData } = await supabase
-          .from("customers")
-          .select("*")
-          .eq("id", user.id)
-          .single();
-        setProfile(profileData);
 
-        // Load orders from local storage
-        const allOrders = JSON.parse(
-          localStorage.getItem("customer_orders") || "[]",
-        );
-        const userOrders = allOrders.filter(
-          (o: any) => o.userEmail === user.email,
-        );
-        setOrders(userOrders);
-      } else {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (user) {
+          setUser(user);
+          const { data: profileData } = await supabase
+            .from("customers")
+            .select("*")
+            .eq("id", user.id)
+            .single();
+          setProfile(profileData);
+
+          // Load real orders from Supabase
+          const { data: ordersData } = await supabase
+            .from("orders")
+            .select("*, order_items(*)")
+            .eq("customer_id", user.id)
+            .order("created_at", { ascending: false });
+
+          // Map to match the existing UI state format roughly
+          const formattedOrders = (ordersData || []).map((o) => ({
+            orderId: o.id.substring(0, 8),
+            items: o.order_items.map((i: any) => ({
+              name: `Item ${i.product_id}`,
+              quantity: i.quantity,
+              price: i.price_at_purchase,
+            })),
+            total: `₹${o.total_amount}`,
+            date: o.created_at,
+            userEmail: user.email,
+          }));
+          setOrders(formattedOrders);
+        } else {
+          router.push("/login");
+        }
+      } catch (err) {
+        console.error(err);
         router.push("/login");
       }
       setLoading(false);
     };
+
     checkUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setUser(null);
     router.push("/");
     router.refresh();
   };

@@ -81,71 +81,9 @@ export default function CartPage() {
   const handlePlaceOrder = async () => {
     setLoading(true);
 
-    // Mock checkout for local testing without real credentials
-    if (localStorage.getItem("mockUser") || !supabase) {
-      setTimeout(() => {
-        setIsOrdered(true);
-
-        const mockOrderId = "ORD-" + Math.floor(Math.random() * 100000);
-
-        // 1. Generate Excel Receipt
-        const excelData = cart.map((item) => ({
-          "Order ID": mockOrderId,
-          "Item Name": item.name,
-          Quantity: item.quantity,
-          Price: item.price,
-          Total:
-            typeof item.price === "number"
-              ? item.price * item.quantity
-              : item.price,
-          Date: new Date().toLocaleDateString(),
-        }));
-
-        const ws = XLSX.utils.json_to_sheet(excelData);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Receipt");
-        XLSX.writeFile(wb, `Receipt_${mockOrderId}.xlsx`);
-
-        // 2. Save to Admin CRM History
-        const existingHistory = JSON.parse(
-          localStorage.getItem("crm_sales") || "[]",
-        );
-        const newSales = cart.map((item) => ({
-          id: Math.random().toString(36).substr(2, 9),
-          customerName:
-            user?.user_metadata?.full_name || user?.email || "Online Customer",
-          phone: "Online Order",
-          item: item.name,
-          quantity: item.quantity,
-          price: typeof item.price === "number" ? item.price : 0,
-          date: new Date().toISOString(),
-        }));
-        localStorage.setItem(
-          "crm_sales",
-          JSON.stringify([...existingHistory, ...newSales]),
-        );
-
-        // Save to Customer Profile History
-        const customerOrders = JSON.parse(localStorage.getItem("customer_orders") || "[]");
-        const newOrder = {
-          orderId: mockOrderId,
-          items: cart.map(i => ({ name: i.name, quantity: i.quantity, price: i.price })),
-          total: typeof cartTotal === 'string' ? cartTotal : `₹${cartTotal}`,
-          date: new Date().toISOString(),
-          userEmail: user?.email || "guest"
-        };
-        localStorage.setItem("customer_orders", JSON.stringify([newOrder, ...customerOrders]));
-
-        clearCart();
-
-        // 3. WhatsApp Notification
-        const whatsappMsg = `New Order Placed! Order ID: ${mockOrderId}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
-        window.open(
-          `https://wa.me/919440502488?text=${encodeURIComponent(whatsappMsg)}`,
-          "_blank",
-        );
-        setLoading(false);
-      }, 800);
+    if (!supabase) {
+      alert("Database connection is not configured.");
+      setLoading(false);
       return;
     }
 
@@ -181,7 +119,25 @@ export default function CartPage() {
         .insert(orderItems);
       if (itemsError) throw itemsError;
 
-      // 3. Clear Cart & Show Success
+      // 3. Generate Excel Receipt
+      const excelData = cart.map((item) => ({
+        "Order ID": order.id,
+        "Item Name": item.name,
+        Quantity: item.quantity,
+        Price: item.price,
+        Total:
+          typeof item.price === "number"
+            ? item.price * item.quantity
+            : item.price,
+        Date: new Date().toLocaleDateString(),
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(excelData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Receipt");
+      XLSX.writeFile(wb, `Receipt_${order.id}.xlsx`);
+
+      // 4. Clear Cart & Show Success
       setIsOrdered(true);
       clearCart();
 

@@ -13,6 +13,7 @@ import {
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { createClient } from "@/lib/supabase/client";
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -20,31 +21,50 @@ export default function Navbar() {
   const router = useRouter();
   const { cartCount } = useCart();
 
+  const supabase = createClient();
+
   useEffect(() => {
-    const checkAuth = () => {
-      const storedUser = localStorage.getItem("mockUser");
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    const checkAuth = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        setUser({
+          name: user.user_metadata?.full_name || user.email?.split("@")[0],
+          email: user.email,
+          isAdmin: false,
+        });
       } else {
         setUser(null);
       }
     };
 
     checkAuth();
-    window.addEventListener("auth-change", checkAuth);
-    window.addEventListener("storage", checkAuth);
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        if (session?.user) {
+          setUser({
+            name:
+              session.user.user_metadata?.full_name ||
+              session.user.email?.split("@")[0],
+            email: session.user.email,
+            isAdmin: false,
+          });
+        } else {
+          setUser(null);
+        }
+      },
+    );
 
     return () => {
-      window.removeEventListener("auth-change", checkAuth);
-      window.removeEventListener("storage", checkAuth);
+      authListener.subscription.unsubscribe();
     };
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("mockUser");
-    localStorage.removeItem("isLoggedIn");
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    window.dispatchEvent(new Event("auth-change"));
     router.push("/login");
   };
 

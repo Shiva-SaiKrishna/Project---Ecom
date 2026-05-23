@@ -164,11 +164,19 @@ export default function AdminPage() {
 
   useEffect(() => {
     const checkUser = async () => {
-      // Bypassing initial Supabase check for local testing
-      // Using localStorage to persist the login session
-      const savedSession = localStorage.getItem("admin_session");
-      if (savedSession) {
-        setUser({ email: savedSession, id: "local-admin" });
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        // Optional: Check if user is actually admin in DB
+        // For now, any logged-in user to this route could be considered an admin
+        // if they pass RLS, or we check an 'is_admin' flag.
+        setUser(user);
         fetchData();
       }
       setLoading(false);
@@ -180,27 +188,11 @@ export default function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Bypass login for local testing, accepting the owner emails
-    const superAdmins = [
-      "banswadashivasaikrishna@gmail.com",
-      "srinivasasomputers@hotmail.com",
-      "shivasaikrishna@gmail.com",
-    ];
-
-    if (superAdmins.includes(email) || email === "admin@admin.com") {
-      // Save session so it persists on refresh
-      localStorage.setItem("admin_session", email);
-      setUser({ email, id: "local-admin" });
-      fetchData();
-      return;
-    }
-
     if (!supabase) {
-      setError(
-        "Please use your admin email to login. Since Supabase is not configured, the database connection is currently running locally.",
-      );
+      setError("Database connection is not configured.");
       return;
     }
+
     setError("");
     setLoading(true);
 
@@ -214,17 +206,13 @@ export default function AdminPage() {
       setUser(data.user);
       fetchData();
     } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
-      // Provide a fallback dummy login even on error for testing purposes
-      setError(
-        "Supabase login failed, but you can use admin@admin.com / admin to bypass.",
-      );
+      setError(err.message || "Supabase login failed");
     } finally {
       setLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    localStorage.removeItem("admin_session");
     if (supabase) {
       await supabase.auth.signOut();
     }
