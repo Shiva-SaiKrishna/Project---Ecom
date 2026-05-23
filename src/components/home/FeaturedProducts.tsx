@@ -1,9 +1,17 @@
 "use client";
 
-import { ArrowRight, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowRight,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  ShoppingCart,
+} from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
+import { useCart } from "@/context/CartContext";
+import { useRouter } from "next/navigation";
 
 const products = [
   {
@@ -60,6 +68,8 @@ const products = [
 
 export default function FeaturedProducts() {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { addToCart } = useCart();
+  const router = useRouter();
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -171,16 +181,38 @@ export default function FeaturedProducts() {
                   ))}
                 </ul>
 
-                <div className="flex items-center justify-between mt-auto">
-                  <span className="text-lg font-black text-[#0050d1]">
-                    {product.price}
-                  </span>
-                  <Link
-                    className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-[#0050d1] flex items-center gap-1 transition-colors"
-                    href="/contact"
-                  >
-                    Details <ArrowRight className="w-3 h-3" />
-                  </Link>
+                <div className="flex flex-col gap-3 mt-auto">
+                  <div className="flex items-center justify-between">
+                    <span className="text-lg font-black text-[#0050d1]">
+                      {product.price}
+                    </span>
+                    <Link
+                      className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-[#0050d1] flex items-center gap-1 transition-colors"
+                      href="/contact"
+                    >
+                      Details <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <button
+                      onClick={() =>
+                        addToCart({ ...product, image_url: product.image })
+                      }
+                      className="text-[10px] font-black border border-gray-200 py-2.5 hover:bg-gray-50 transition-colors uppercase flex items-center justify-center gap-1.5"
+                    >
+                      <ShoppingCart className="w-3 h-3 text-[#0050d1]" />
+                      <span className="text-gray-800">Add to Cart</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        addToCart({ ...product, image_url: product.image });
+                        router.push("/cart");
+                      }}
+                      className="text-[10px] font-black bg-[#1a1a1a] text-white py-2.5 hover:bg-[#0050d1] transition-colors uppercase"
+                    >
+                      Buy Now
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

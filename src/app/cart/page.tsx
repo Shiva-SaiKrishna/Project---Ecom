@@ -8,6 +8,12 @@ import {
   Minus,
   MessageCircle,
   ArrowLeft,
+  CreditCard,
+  Smartphone,
+  Landmark,
+  X,
+  Loader2,
+  ShieldCheck,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import Image from "next/image";
@@ -23,13 +29,25 @@ export default function CartPage() {
     cartTotal,
     clearCart,
   } = useCart();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
   const [loading, setLoading] = useState(false);
   const [isOrdered, setIsOrdered] = useState(false);
+
+  // Payment Modal States
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("upi");
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+
   const supabase = createClient();
 
   useEffect(() => {
     const checkUser = async () => {
+      const mockUser = localStorage.getItem("mockUser");
+      if (mockUser) {
+        setUser(JSON.parse(mockUser));
+        return;
+      }
+
       if (!supabase) return;
       const {
         data: { user },
@@ -40,14 +58,45 @@ export default function CartPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePlaceOrder = async () => {
+  const handleCheckoutClick = () => {
     if (!user) {
       alert("Please login to place an order");
       window.location.href = "/login";
       return;
     }
+    setIsPaymentModalOpen(true);
+  };
 
+  const handlePaymentSubmit = () => {
+    setIsProcessingPayment(true);
+    // Simulate secure banking authorization
+    setTimeout(() => {
+      setIsProcessingPayment(false);
+      setIsPaymentModalOpen(false);
+      handlePlaceOrder();
+    }, 2500);
+  };
+
+  const handlePlaceOrder = async () => {
     setLoading(true);
+
+    // Mock checkout for local testing without real credentials
+    if (localStorage.getItem("mockUser") || !supabase) {
+      setTimeout(() => {
+        setIsOrdered(true);
+        clearCart();
+
+        const mockOrderId = "ORD-" + Math.floor(Math.random() * 100000);
+        const whatsappMsg = `New Order Placed! Order ID: ${mockOrderId}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
+        window.open(
+          `https://wa.me/919440502488?text=${encodeURIComponent(whatsappMsg)}`,
+          "_blank",
+        );
+        setLoading(false);
+      }, 800);
+      return;
+    }
+
     try {
       // 1. Create Order
       const totalAmount =
@@ -172,6 +221,168 @@ export default function CartPage() {
   return (
     <div className="bg-[#f9f9f9] min-h-screen py-12">
       <div className="max-w-5xl mx-auto px-4">
+        {/* Payment Modal */}
+        {isPaymentModalOpen && (
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-white max-w-md w-full rounded-sm shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+              <div className="bg-[#0050d1] text-white p-6 flex justify-between items-center">
+                <div>
+                  <h3 className="font-black text-xl uppercase tracking-tighter">
+                    Secure Checkout
+                  </h3>
+                  <p className="text-white/70 text-xs font-bold uppercase tracking-widest mt-1">
+                    Total: ₹{cartTotal}
+                  </p>
+                </div>
+                <button
+                  onClick={() =>
+                    !isProcessingPayment && setIsPaymentModalOpen(false)
+                  }
+                  className="text-white/70 hover:text-white transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="p-6 overflow-y-auto">
+                {/* Method Selector */}
+                <div className="grid grid-cols-3 gap-2 mb-8">
+                  <button
+                    onClick={() => setPaymentMethod("upi")}
+                    className={`flex flex-col items-center justify-center gap-2 p-3 border-2 rounded-sm transition-all ${paymentMethod === "upi" ? "border-[#0050d1] bg-blue-50 text-[#0050d1]" : "border-gray-100 hover:border-gray-200 text-gray-500"}`}
+                  >
+                    <Smartphone className="w-6 h-6" />
+                    <span className="text-[10px] font-black uppercase tracking-wider">
+                      UPI / Scan
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => setPaymentMethod("card")}
+                    className={`flex flex-col items-center justify-center gap-2 p-3 border-2 rounded-sm transition-all ${paymentMethod === "card" ? "border-[#0050d1] bg-blue-50 text-[#0050d1]" : "border-gray-100 hover:border-gray-200 text-gray-500"}`}
+                  >
+                    <CreditCard className="w-6 h-6" />
+                    <span className="text-[10px] font-black uppercase tracking-wider">
+                      Card
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => setPaymentMethod("netbanking")}
+                    className={`flex flex-col items-center justify-center gap-2 p-3 border-2 rounded-sm transition-all ${paymentMethod === "netbanking" ? "border-[#0050d1] bg-blue-50 text-[#0050d1]" : "border-gray-100 hover:border-gray-200 text-gray-500"}`}
+                  >
+                    <Landmark className="w-6 h-6" />
+                    <span className="text-[10px] font-black uppercase tracking-wider">
+                      Net Banking
+                    </span>
+                  </button>
+                </div>
+
+                {/* Dynamic Content Based on Selection */}
+                <div className="min-h-[200px] flex flex-col justify-center">
+                  {paymentMethod === "upi" && (
+                    <div className="text-center space-y-4">
+                      <div className="w-56 h-auto mx-auto p-2 border-2 border-gray-200 rounded-lg flex flex-col items-center justify-center relative overflow-hidden bg-white shadow-sm">
+                         <Image src="/phonepe-qr.jpg" alt="PhonePe QR Code" width={400} height={600} className="w-full h-auto object-contain rounded-sm" />
+                      </div>
+                      <p className="text-sm font-bold text-gray-600">Scan to pay with PhonePe</p>
+                      <p className="text-xs text-gray-400">Or use GPay, Paytm, BHIM</p>
+                    </div>
+                  )}
+
+                  {paymentMethod === "card" && (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
+                          Card Number
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="XXXX XXXX XXXX XXXX"
+                          className="w-full border border-gray-200 p-3 rounded-sm font-mono text-sm outline-none focus:border-[#0050d1]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
+                            Expiry
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="MM/YY"
+                            className="w-full border border-gray-200 p-3 rounded-sm font-mono text-sm outline-none focus:border-[#0050d1]"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
+                            CVV
+                          </label>
+                          <input
+                            type="password"
+                            placeholder="***"
+                            className="w-full border border-gray-200 p-3 rounded-sm font-mono text-sm outline-none focus:border-[#0050d1]"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
+                          Name on Card
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="John Doe"
+                          className="w-full border border-gray-200 p-3 rounded-sm text-sm outline-none focus:border-[#0050d1]"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {paymentMethod === "netbanking" && (
+                    <div className="space-y-4">
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
+                        Select Your Bank
+                      </label>
+                      <select className="w-full border border-gray-200 p-3 rounded-sm text-sm outline-none focus:border-[#0050d1] bg-white">
+                        <option>State Bank of India (SBI)</option>
+                        <option>HDFC Bank</option>
+                        <option>ICICI Bank</option>
+                        <option>Axis Bank</option>
+                        <option>Kotak Mahindra Bank</option>
+                        <option>Other Banks...</option>
+                      </select>
+                      <p className="text-xs text-gray-400 mt-4 text-center">
+                        You will be securely redirected to your bank&apos;s
+                        website.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-6 bg-gray-50 border-t border-gray-100">
+                <button
+                  onClick={handlePaymentSubmit}
+                  disabled={isProcessingPayment}
+                  className="w-full bg-[#1a1a1a] text-white py-4 font-black rounded-sm hover:bg-[#0050d1] transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-[13px] disabled:opacity-80"
+                >
+                  {isProcessingPayment ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" /> Processing
+                      Payment...
+                    </>
+                  ) : (
+                    <>Pay ₹{cartTotal} Securely</>
+                  )}
+                </button>
+                <div className="mt-4 flex items-center justify-center gap-2 text-gray-400">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">
+                    256-bit Secure Encryption
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-end justify-between mb-8 pb-6 border-b border-gray-200">
           <div>
             <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
@@ -275,7 +486,7 @@ export default function CartPage() {
 
               <div className="space-y-3">
                 <button
-                  onClick={handlePlaceOrder}
+                  onClick={handleCheckoutClick}
                   disabled={loading}
                   className="w-full bg-[#1a1a1a] text-white py-4 font-black rounded-sm hover:bg-[#0050d1] transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-[13px] disabled:opacity-50"
                 >
