@@ -1,27 +1,27 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Star, ShieldCheck, Award, Users, MapPin } from "lucide-react";
+import { Star, ShieldCheck, MapPin } from "lucide-react";
 
 const testimonials = [
   {
     name: "Arjun Reddy",
     role: "Proprietor, Reddy Jewellers",
     text: "Srinivasa Computers has been our partner for 5 years. Their cash counting machines are top-notch and their AMC service is incredibly reliable.",
-    rating: 5
+    rating: 5,
   },
   {
     name: "Suresh Rao",
     role: "Admin, Private School",
     text: "The CCTV installation was seamless. Their team is professional and the after-sales support is the best in Nizamabad.",
-    rating: 5
+    rating: 5,
   },
   {
     name: "Priya Sharma",
     role: "Manager, Tech Hub",
     text: "Best place for laptop repairs. They fixed my MacBook motherboard which others couldn't. Very honest pricing.",
-    rating: 5
-  }
+    rating: 5,
+  },
 ];
 
 export default function TrustSection() {
@@ -33,7 +33,6 @@ export default function TrustSection() {
 
       <div className="max-w-7xl mx-auto px-4 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          
           {/* Left: Credibility */}
           <div>
             <motion.div
@@ -60,8 +59,9 @@ export default function TrustSection() {
               transition={{ delay: 0.1 }}
               className="text-gray-400 text-lg mb-10 max-w-lg leading-relaxed font-medium"
             >
-              Since 2014, we have been the cornerstone of technology and security in Telangana. 
-              Our commitment to quality and transparency is what sets us apart.
+              Since 2014, we have been the cornerstone of technology and
+              security in Telangana. Our commitment to quality and transparency
+              is what sets us apart.
             </motion.p>
 
             <div className="grid grid-cols-2 gap-8">
@@ -71,7 +71,9 @@ export default function TrustSection() {
                 </div>
                 <div>
                   <div className="text-xl font-black">Certified</div>
-                  <div className="text-xs text-gray-400 font-bold uppercase">Technicians</div>
+                  <div className="text-xs text-gray-400 font-bold uppercase">
+                    Technicians
+                  </div>
                 </div>
               </div>
               <div className="flex items-center gap-4 p-4 rounded-3xl bg-white/5 border border-white/10">
@@ -80,7 +82,9 @@ export default function TrustSection() {
                 </div>
                 <div>
                   <div className="text-xl font-black">Telangana</div>
-                  <div className="text-xs text-gray-400 font-bold uppercase">Wide Service</div>
+                  <div className="text-xs text-gray-400 font-bold uppercase">
+                    Wide Service
+                  </div>
                 </div>
               </div>
             </div>
@@ -99,23 +103,31 @@ export default function TrustSection() {
               >
                 <div className="flex gap-1 mb-4">
                   {[...Array(t.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-secondary text-secondary" />
+                    <Star
+                      key={i}
+                      className="w-4 h-4 fill-secondary text-secondary"
+                    />
                   ))}
                 </div>
-                <p className="text-gray-300 italic mb-6 font-medium leading-relaxed">&quot;{t.text}&quot;</p>
+                <p className="text-gray-300 italic mb-6 font-medium leading-relaxed">
+                  &quot;{t.text}&quot;
+                </p>
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-gradient-to-tr from-primary to-secondary rounded-full flex items-center justify-center text-white font-black text-sm">
                     {t.name[0]}
                   </div>
                   <div>
-                    <div className="text-sm font-black text-white">{t.name}</div>
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{t.role}</div>
+                    <div className="text-sm font-black text-white">
+                      {t.name}
+                    </div>
+                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+                      {t.role}
+                    </div>
                   </div>
                 </div>
               </motion.div>
             ))}
           </div>
-
         </div>
       </div>
     </section>

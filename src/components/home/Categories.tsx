@@ -1,6 +1,16 @@
 "use client";
 
-import { IndianRupee, Laptop, Monitor, Gamepad2, Cpu, Printer, MousePointer2, Battery, Camera } from "lucide-react";
+import {
+  IndianRupee,
+  Laptop,
+  Monitor,
+  Gamepad2,
+  Cpu,
+  Printer,
+  MousePointer2,
+  Battery,
+  Camera,
+} from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
@@ -11,7 +21,11 @@ const categories = [
   { name: "Gaming Setup", icon: Gamepad2, href: "/products#gaming-setup" },
   { name: "Imported Laptops", icon: Cpu, href: "/products#imported-laptops" },
   { name: "Printers & Toners", icon: Printer, href: "/products#printers" },
-  { name: "Laptop Accessories", icon: MousePointer2, href: "/products#laptop-accessories" },
+  {
+    name: "Laptop Accessories",
+    icon: MousePointer2,
+    href: "/products#laptop-accessories",
+  },
   { name: "UPS Backups", icon: Battery, href: "/products#ups-backups" },
   { name: "CCTV Cameras", icon: Camera, href: "/products#cctv-cameras" },
 ];
@@ -28,7 +42,10 @@ export default function Categories() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05 }}
             >
-              <Link className="flex flex-col items-center gap-3 p-6 text-center hover:bg-[#e8f0fe] group transition-colors h-full" href={cat.href}>
+              <Link
+                className="flex flex-col items-center gap-3 p-6 text-center hover:bg-[#e8f0fe] group transition-colors h-full"
+                href={cat.href}
+              >
                 <div className="text-[#0050d1] group-hover:scale-110 transition-transform">
                   <cat.icon className="w-8 h-8" />
                 </div>

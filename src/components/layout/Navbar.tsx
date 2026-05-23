@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Phone, ChevronDown, Menu, ShoppingCart, MessageCircle, User, LogOut } from "lucide-react";
+import {
+  Phone,
+  ChevronDown,
+  Menu,
+  ShoppingCart,
+  MessageCircle,
+  User,
+  LogOut,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
@@ -25,7 +33,7 @@ export default function Navbar() {
     checkAuth();
     window.addEventListener("auth-change", checkAuth);
     window.addEventListener("storage", checkAuth);
-    
+
     return () => {
       window.removeEventListener("auth-change", checkAuth);
       window.removeEventListener("storage", checkAuth);
@@ -87,11 +95,11 @@ export default function Navbar() {
                 { name: "Printers & Toners", id: "printers" },
                 { name: "Laptop Accessories", id: "laptop-accessories" },
                 { name: "UPS Backups", id: "ups-backups" },
-                { name: "CCTV Cameras", id: "cctv-cameras" }
+                { name: "CCTV Cameras", id: "cctv-cameras" },
               ].map((item) => (
-                <Link 
+                <Link
                   key={item.id}
-                  className="block px-6 py-2.5 text-[13px] text-gray-700 hover:bg-[#f0f7ff] hover:text-[#0050d1] font-bold" 
+                  className="block px-6 py-2.5 text-[13px] text-gray-700 hover:bg-[#f0f7ff] hover:text-[#0050d1] font-bold"
                   href={`/products#${item.id}`}
                 >
                   {item.name}
@@ -99,17 +107,40 @@ export default function Navbar() {
               ))}
             </div>
           </div>
-          <Link className="text-sm font-bold text-gray-700 hover:text-[#0050d1] transition-colors" href="/services">Services</Link>
-          <Link className="text-sm font-bold text-gray-700 hover:text-[#0050d1] transition-colors" href="/about">About</Link>
-          <Link className="text-sm font-bold text-gray-700 hover:text-[#0050d1] transition-colors" href="/contact">Contact</Link>
+          <Link
+            className="text-sm font-bold text-gray-700 hover:text-[#0050d1] transition-colors"
+            href="/services"
+          >
+            Services
+          </Link>
+          <Link
+            className="text-sm font-bold text-gray-700 hover:text-[#0050d1] transition-colors"
+            href="/about"
+          >
+            About
+          </Link>
+          <Link
+            className="text-sm font-bold text-gray-700 hover:text-[#0050d1] transition-colors"
+            href="/contact"
+          >
+            Contact
+          </Link>
         </nav>
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-4">
-          <a href="https://wa.me/919440502488" target="_blank" rel="noreferrer" className="text-[13px] font-bold text-white bg-[#25D366] hover:bg-[#128C7E] px-5 py-2.5 flex items-center gap-2 rounded-sm transition-colors">
+          <a
+            href="https://wa.me/919440502488"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] font-bold text-white bg-[#25D366] hover:bg-[#128C7E] px-5 py-2.5 flex items-center gap-2 rounded-sm transition-colors"
+          >
             <MessageCircle className="w-4 h-4 fill-white" /> WhatsApp Us
           </a>
-          <Link className="p-2 text-gray-700 hover:text-[#0050d1] transition-colors relative" href="/cart">
+          <Link
+            className="p-2 text-gray-700 hover:text-[#0050d1] transition-colors relative"
+            href="/cart"
+          >
             <ShoppingCart className="w-6 h-6" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-[#0050d1] text-white text-[9px] font-black w-4 h-4 flex items-center justify-center rounded-full">
@@ -117,22 +148,29 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          
+
           {user ? (
             <div className="relative group">
               <button className="flex items-center gap-2 text-[13px] font-black text-[#0050d1] bg-[#e8f0fe] px-6 py-2.5 rounded-sm transition-colors">
-                <User className="w-4 h-4" /> {user.name.toUpperCase()} <ChevronDown className="w-3 h-3" />
+                <User className="w-4 h-4" /> {user.name.toUpperCase()}{" "}
+                <ChevronDown className="w-3 h-3" />
               </button>
               <div className="absolute top-full right-0 hidden group-hover:block bg-white border border-gray-100 shadow-xl w-48 z-50 py-2 mt-px">
-                <Link className="block px-6 py-2.5 text-[12px] text-gray-700 hover:bg-[#f0f7ff] hover:text-[#0050d1] font-bold uppercase tracking-widest" href="/profile">
+                <Link
+                  className="block px-6 py-2.5 text-[12px] text-gray-700 hover:bg-[#f0f7ff] hover:text-[#0050d1] font-bold uppercase tracking-widest"
+                  href="/profile"
+                >
                   My Profile
                 </Link>
                 {user.isAdmin && (
-                  <Link className="block px-6 py-2.5 text-[12px] text-gray-700 hover:bg-[#f0f7ff] hover:text-[#0050d1] font-bold uppercase tracking-widest" href="/admin">
+                  <Link
+                    className="block px-6 py-2.5 text-[12px] text-gray-700 hover:bg-[#f0f7ff] hover:text-[#0050d1] font-bold uppercase tracking-widest"
+                    href="/admin"
+                  >
                     Admin Panel
                   </Link>
                 )}
-                <button 
+                <button
                   onClick={handleLogout}
                   className="w-full text-left px-6 py-2.5 text-[12px] text-red-600 hover:bg-red-50 font-bold uppercase tracking-widest flex items-center gap-2"
                 >
@@ -141,16 +179,17 @@ export default function Navbar() {
               </div>
             </div>
           ) : (
-            <Link className="text-[13px] font-bold text-[#1a1a1a] hover:text-[#0050d1] px-6 py-2.5 transition-colors" href="/login">
+            <Link
+              className="text-[13px] font-bold text-[#1a1a1a] hover:text-[#0050d1] px-6 py-2.5 transition-colors"
+              href="/login"
+            >
               Login
             </Link>
           )}
-
-
         </div>
 
         {/* Mobile Toggle */}
-        <button 
+        <button
           className="lg:hidden p-2 text-gray-700"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
@@ -163,29 +202,54 @@ export default function Navbar() {
         <div className="lg:hidden bg-white border-t border-gray-100 p-6 flex flex-col gap-4 shadow-inner">
           {user && (
             <div className="pb-4 border-b border-gray-100 mb-2">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Signed in as</p>
-              <p className="text-base font-black text-[#0050d1]">{user.name.toUpperCase()}</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
+                Signed in as
+              </p>
+              <p className="text-base font-black text-[#0050d1]">
+                {user.name.toUpperCase()}
+              </p>
             </div>
           )}
-          <Link href="/products" className="font-bold text-gray-800 text-lg">Products</Link>
-          <Link href="/services" className="font-bold text-gray-800 text-lg">Services</Link>
-          <Link href="/about" className="font-bold text-gray-800 text-lg">About</Link>
-          <Link href="/contact" className="font-bold text-gray-800 text-lg">Contact</Link>
-          <Link href="/cart" className="font-bold text-gray-800 text-lg flex justify-between">
+          <Link href="/products" className="font-bold text-gray-800 text-lg">
+            Products
+          </Link>
+          <Link href="/services" className="font-bold text-gray-800 text-lg">
+            Services
+          </Link>
+          <Link href="/about" className="font-bold text-gray-800 text-lg">
+            About
+          </Link>
+          <Link href="/contact" className="font-bold text-gray-800 text-lg">
+            Contact
+          </Link>
+          <Link
+            href="/cart"
+            className="font-bold text-gray-800 text-lg flex justify-between"
+          >
             Cart <span>({cartCount})</span>
           </Link>
           {user ? (
-            <button onClick={handleLogout} className="text-left font-bold text-red-600 text-lg">Logout</button>
+            <button
+              onClick={handleLogout}
+              className="text-left font-bold text-red-600 text-lg"
+            >
+              Logout
+            </button>
           ) : (
-            <Link href="/login" className="font-bold text-[#0050d1] text-lg">Login</Link>
+            <Link href="/login" className="font-bold text-[#0050d1] text-lg">
+              Login
+            </Link>
           )}
           <div className="flex flex-col gap-3 pt-6 border-t border-gray-100">
-
-            <a href="https://wa.me/919440502488" className="bg-[#25D366] text-white text-center py-3.5 font-bold rounded-sm">WhatsApp Us</a>
+            <a
+              href="https://wa.me/919440502488"
+              className="bg-[#25D366] text-white text-center py-3.5 font-bold rounded-sm"
+            >
+              WhatsApp Us
+            </a>
           </div>
         </div>
       )}
     </header>
   );
 }
-

@@ -22,26 +22,42 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-sm text-gray-500 leading-relaxed mb-6 max-w-xs">
-            Telangana's most trusted dealer for industrial cash handling machines, printers, CCTV cameras, and office IT solutions.
+            Telangana&apos;s most trusted dealer for industrial cash handling
+            machines, printers, CCTV cameras, and office IT solutions.
           </p>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-3">
               <MapPin className="w-4 h-4 text-[#0050d1] mt-0.5 flex-shrink-0" />
-              <span>Beside Kapila Hotel, Hyd-Road, Pragati Nagar, Nizamabad, Telangana</span>
+              <span>
+                Beside Kapila Hotel, Hyd-Road, Pragati Nagar, Nizamabad,
+                Telangana
+              </span>
             </li>
             <li className="flex items-center gap-3">
               <Phone className="w-4 h-4 text-[#0050d1] flex-shrink-0" />
-              <a href="tel:9440502488" className="hover:text-white transition-colors">9440502488</a>
+              <a
+                href="tel:9440502488"
+                className="hover:text-white transition-colors"
+              >
+                9440502488
+              </a>
             </li>
             <li className="flex items-center gap-3">
               <Mail className="w-4 h-4 text-[#0050d1] flex-shrink-0" />
-              <a href="mailto:srinivasasomputers@hotmail.com" className="hover:text-white transition-colors">srinivasasomputers@hotmail.com</a>
+              <a
+                href="mailto:srinivasasomputers@hotmail.com"
+                className="hover:text-white transition-colors"
+              >
+                srinivasasomputers@hotmail.com
+              </a>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Products</h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">
+            Products
+          </h4>
           <ul className="space-y-2.5">
             {[
               { name: "Cash Counters", path: "cash-counters" },
@@ -49,10 +65,13 @@ export default function Footer() {
               { name: "Desktops", path: "desktops" },
               { name: "Gaming Setup", path: "gaming-setup" },
               { name: "Printers & Toners", path: "printers" },
-              { name: "CCTV Cameras", path: "cctv-cameras" }
+              { name: "CCTV Cameras", path: "cctv-cameras" },
             ].map((item) => (
               <li key={item.name}>
-                <Link className="text-sm text-gray-500 hover:text-[#0050d1] transition-colors flex items-center gap-1 group" href={`/products#${item.path}`}>
+                <Link
+                  className="text-sm text-gray-500 hover:text-[#0050d1] transition-colors flex items-center gap-1 group"
+                  href={`/products#${item.path}`}
+                >
                   <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity -ml-1" />
                   {item.name}
                 </Link>
@@ -62,14 +81,21 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Services</h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">
+            Services
+          </h4>
           <ul className="space-y-2.5">
             {[
-              "Annual Maintenance (AMC)", "Machine Repair", 
-              "On-site Installation", "Free Demo Booking"
+              "Annual Maintenance (AMC)",
+              "Machine Repair",
+              "On-site Installation",
+              "Free Demo Booking",
             ].map((item) => (
               <li key={item}>
-                <Link className="text-sm text-gray-500 hover:text-[#0050d1] transition-colors flex items-center gap-1 group" href="/services">
+                <Link
+                  className="text-sm text-gray-500 hover:text-[#0050d1] transition-colors flex items-center gap-1 group"
+                  href="/services"
+                >
                   <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity -ml-1" />
                   {item}
                 </Link>
@@ -79,15 +105,20 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Company</h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">
+            Company
+          </h4>
           <ul className="space-y-2.5">
             {[
               { name: "About Us", href: "/about" },
               { name: "Contact Us", href: "/contact" },
-              { name: "Our Location", href: "/contact" }
+              { name: "Our Location", href: "/contact" },
             ].map((item) => (
               <li key={item.name}>
-                <Link className="text-sm text-gray-500 hover:text-[#0050d1] transition-colors flex items-center gap-1 group" href={item.href}>
+                <Link
+                  className="text-sm text-gray-500 hover:text-[#0050d1] transition-colors flex items-center gap-1 group"
+                  href={item.href}
+                >
                   <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity -ml-1" />
                   {item.name}
                 </Link>
@@ -99,7 +130,10 @@ export default function Footer() {
 
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600">
-          <span>© {new Date().getFullYear()} Srinivasa Computers. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} Srinivasa Computers. All rights
+            reserved.
+          </span>
           <span>Made with ❤️ in Nizamabad, Telangana</span>
         </div>
       </div>

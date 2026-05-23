@@ -20,8 +20,11 @@ export default function LoginPage() {
     e.preventDefault();
     if (process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("your-project-id")) {
       // Mock login to let the user test the UI without real credentials
-      const displayName = name || email.split('@')[0] || "User";
-      localStorage.setItem("mockUser", JSON.stringify({ name: displayName, email: email, isAdmin: true }));
+      const displayName = name || email.split("@")[0] || "User";
+      localStorage.setItem(
+        "mockUser",
+        JSON.stringify({ name: displayName, email: email, isAdmin: true }),
+      );
       window.dispatchEvent(new Event("auth-change"));
       router.push("/");
       router.refresh();
@@ -29,7 +32,9 @@ export default function LoginPage() {
     }
 
     if (!supabase) {
-      setError("Database connection not configured. Please add Supabase keys to .env.local");
+      setError(
+        "Database connection not configured. Please add Supabase keys to .env.local",
+      );
       return;
     }
     setError("");
@@ -53,21 +58,20 @@ export default function LoginPage() {
           },
         });
         if (error) throw error;
-        
+
         if (data.user) {
           // Add to customers table
           const { error: profileError } = await supabase
             .from("customers")
-            .insert([
-              { id: data.user.id, full_name: name }
-            ]);
-          if (profileError) console.error("Error creating profile:", profileError);
+            .insert([{ id: data.user.id, full_name: name }]);
+          if (profileError)
+            console.error("Error creating profile:", profileError);
         }
       }
-      
+
       router.push("/");
       router.refresh();
-    } catch (err: any) {
+    } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
       setError(err.message || "Authentication failed");
     } finally {
       setLoading(false);
@@ -80,14 +84,20 @@ export default function LoginPage() {
         <div className="text-center mb-10">
           <Link href="/" className="inline-flex items-center gap-2 mb-8 group">
             <div className="w-12 h-12 bg-[#0050d1] flex items-center justify-center rounded-sm">
-              <span className="text-white font-black text-xl tracking-tighter">SC</span>
+              <span className="text-white font-black text-xl tracking-tighter">
+                SC
+              </span>
             </div>
             <div className="text-left">
-              <div className="text-lg font-black text-[#1a1a1a] leading-none tracking-tight">SRINIVASA</div>
-              <div className="text-[10px] text-gray-400 font-bold leading-none mt-1 uppercase">Computers</div>
+              <div className="text-lg font-black text-[#1a1a1a] leading-none tracking-tight">
+                SRINIVASA
+              </div>
+              <div className="text-[10px] text-gray-400 font-bold leading-none mt-1 uppercase">
+                Computers
+              </div>
             </div>
           </Link>
-          
+
           <h1 className="text-2xl font-black text-[#1a1a1a] tracking-tighter mb-2 uppercase">
             {isLogin ? "Welcome Back" : "Create Account"}
           </h1>
@@ -133,15 +143,25 @@ export default function LoginPage() {
             />
           </div>
 
-          {error && <p className="text-red-500 text-xs font-bold pt-2">{error}</p>}
+          {error && (
+            <p className="text-red-500 text-xs font-bold pt-2">{error}</p>
+          )}
 
           <button
             type="submit"
             disabled={loading}
             className="w-full bg-[#0050d1] hover:bg-[#003d9e] disabled:opacity-50 text-white font-black py-4 rounded-sm flex items-center justify-center gap-2 transition-all group mt-6 uppercase text-sm tracking-widest"
           >
-            <span>{loading ? "Please Wait..." : isLogin ? "Login Now" : "Register Now"}</span>
-            {!loading && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
+            <span>
+              {loading
+                ? "Please Wait..."
+                : isLogin
+                  ? "Login Now"
+                  : "Register Now"}
+            </span>
+            {!loading && (
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            )}
           </button>
         </form>
 
@@ -160,4 +180,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

@@ -12,7 +12,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Srinivasa Computers | No. 1 Cash Handling Products",
-  description: "Count Your Cash With Ease. Premium industrial cash-handling machines and laptop accessories shop in Pragati Nagar, Nizamabad.",
+  description:
+    "Count Your Cash With Ease. Premium industrial cash-handling machines and laptop accessories shop in Pragati Nagar, Nizamabad.",
 };
 
 import { CartProvider } from "@/context/CartContext";
@@ -23,16 +24,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body
+        className="min-h-full flex flex-col font-sans"
+        suppressHydrationWarning
+      >
         <CartProvider>
           <Navbar />
-          <main className="flex-grow flex flex-col">
-            {children}
-          </main>
+          <main className="flex-grow flex flex-col">{children}</main>
           <Footer />
           <Chatbot />
         </CartProvider>

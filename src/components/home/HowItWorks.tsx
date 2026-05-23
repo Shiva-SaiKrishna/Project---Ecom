@@ -9,22 +9,22 @@ const steps = [
     title: "Book Service",
     desc: "Call us or book online. We schedule a visit within 24 hours.",
     color: "text-blue-500",
-    bg: "bg-blue-50"
+    bg: "bg-blue-50",
   },
   {
     icon: <Wrench className="w-8 h-8" />,
     title: "Expert Visit",
     desc: "Our certified technician arrives at your doorstep to inspect.",
     color: "text-indigo-500",
-    bg: "bg-indigo-50"
+    bg: "bg-indigo-50",
   },
   {
     icon: <ShieldCheck className="w-8 h-8" />,
     title: "Problem Fixed",
     desc: "Resolution provided on-site with genuine parts & warranty.",
     color: "text-emerald-500",
-    bg: "bg-emerald-50"
-  }
+    bg: "bg-emerald-50",
+  },
 ];
 
 export default function HowItWorks() {
@@ -40,7 +40,7 @@ export default function HowItWorks() {
           >
             OUR PROCESS
           </motion.div>
-          <motion.h2 
+          <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -63,17 +63,19 @@ export default function HowItWorks() {
               transition={{ delay: i * 0.2 }}
               className="flex flex-col items-center text-center group"
             >
-              <div className={`w-24 h-24 ${step.bg} ${step.color} rounded-[32px] flex items-center justify-center mb-8 shadow-xl shadow-gray-100 group-hover:scale-110 transition-transform duration-500 relative`}>
+              <div
+                className={`w-24 h-24 ${step.bg} ${step.color} rounded-[32px] flex items-center justify-center mb-8 shadow-xl shadow-gray-100 group-hover:scale-110 transition-transform duration-500 relative`}
+              >
                 {step.icon}
                 <div className="absolute -top-3 -right-3 w-8 h-8 bg-brand-dark text-white rounded-full flex items-center justify-center font-black text-xs">
                   {i + 1}
                 </div>
               </div>
-              
+
               <h3 className="text-xl font-black text-brand-dark mb-4 group-hover:text-primary transition-colors">
                 {step.title}
               </h3>
-              
+
               <p className="text-gray-500 text-sm leading-relaxed max-w-xs font-medium">
                 {step.desc}
               </p>
@@ -93,8 +95,8 @@ export default function HowItWorks() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
           >
-            <a 
-              href="tel:9440502488" 
+            <a
+              href="tel:9440502488"
               className="inline-flex items-center gap-3 bg-brand-dark text-white px-10 py-4 rounded-2xl font-black shadow-2xl hover:scale-105 active:scale-95 transition-all"
             >
               Start Booking Now <ArrowRight className="w-5 h-5" />
