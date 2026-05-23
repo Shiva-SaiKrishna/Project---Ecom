@@ -43,12 +43,6 @@ export default function CartPage() {
 
   useEffect(() => {
     const checkUser = async () => {
-      const mockUser = localStorage.getItem("mockUser");
-      if (mockUser) {
-        setUser(JSON.parse(mockUser));
-        return;
-      }
-
       if (!supabase) return;
       const {
         data: { user },

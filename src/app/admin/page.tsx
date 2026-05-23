@@ -46,12 +46,7 @@ export default function AdminPage() {
   const [whatsappLink, setWhatsappLink] = useState("");
 
   useEffect(() => {
-    const stored = localStorage.getItem("office_sales");
-    if (stored) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSalesHistory(JSON.parse(stored));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Moved to fetchData
   }, []);
 
   const filteredSales = salesHistory.filter(
@@ -96,11 +91,28 @@ export default function AdminPage() {
       total: parseInt(officeSale.quantity) * parseFloat(officeSale.price),
     };
 
-    // Save to local storage
-    const updatedSales = [newSale, ...salesHistory];
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSalesHistory(updatedSales);
-    localStorage.setItem("office_sales", JSON.stringify(updatedSales));
+    // Save to local storage (REMOVED)
+    // We now save to Supabase directly
+    const saveToDB = async () => {
+      try {
+        if (!supabase) throw new Error("No database connection");
+        const { error } = await supabase.from("office_billing").insert([
+          {
+            customer_name: newSale.customerName,
+            phone: newSale.phone,
+            item: newSale.item,
+            quantity: newSale.quantity,
+            price: newSale.price,
+            total: newSale.total,
+          },
+        ]);
+        if (error) throw error;
+        fetchData(); // Refresh list
+      } catch (err) {
+        console.error("Failed to save to cloud", err);
+      }
+    };
+    saveToDB();
 
     const saleData = [
       {
@@ -153,12 +165,29 @@ export default function AdminPage() {
         .from("enquiries")
         .select("*")
         .order("created_at", { ascending: false });
+      const { data: officeSalesData } = await supabase
+        .from("office_billing")
+        .select("*")
+        .order("created_at", { ascending: false });
       setProducts(productsData || []);
       setEnquiries(enquiriesData || []);
+
+      const mappedSales = (officeSalesData || []).map((sale) => ({
+        id: sale.id,
+        date: new Date(sale.created_at).toLocaleString(),
+        customerName: sale.customer_name,
+        phone: sale.phone,
+        item: sale.item,
+        quantity: sale.quantity,
+        price: sale.price,
+        total: sale.total,
+      }));
+      setSalesHistory(mappedSales);
     } catch (err) {
-      console.warn("Supabase fetch failed. Using dummy data.");
+      console.warn("Supabase fetch failed", err);
       setProducts([]);
       setEnquiries([]);
+      setSalesHistory([]);
     }
   };
 

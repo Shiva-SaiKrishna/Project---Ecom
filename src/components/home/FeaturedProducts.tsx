@@ -13,7 +13,7 @@ import { useRef } from "react";
 import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
 
-const products = [
+const defaultProducts = [
   {
     id: 1,
     name: "EASE 1000 Semi Value Counter",
@@ -66,10 +66,50 @@ const products = [
   },
 ];
 
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
 export default function FeaturedProducts() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { addToCart } = useCart();
   const router = useRouter();
+  const [products, setProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const supabase = createClient();
+        if (!supabase) throw new Error("No supabase client");
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .limit(5);
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          // Format DB products for UI
+          const formatted = data.map((p) => ({
+            id: p.id,
+            name: p.name,
+            tag: p.category || "New",
+            tagColor: "#0050d1",
+            image: "/ease-1000.png", // Use default image if none provided
+            rating: 5.0,
+            features: p.description
+              ? [p.description]
+              : ["High Quality", "Warranty"],
+            price: p.price > 0 ? `₹${p.price}` : "Call for Price",
+          }));
+          setProducts(formatted);
+        } else {
+          setProducts(defaultProducts);
+        }
+      } catch (err) {
+        setProducts(defaultProducts);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
