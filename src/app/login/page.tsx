@@ -44,9 +44,10 @@ export default function LoginPage() {
           // Add to customers table
           const { error: profileError } = await supabase
             .from("customers")
-            .insert([{ id: data.user.id, full_name: name }]);
-          if (profileError)
-            console.error("Error creating profile:", profileError);
+            .upsert([{ id: data.user.id, full_name: name }]);
+          if (profileError) {
+            console.log("Profile notice:", profileError.message);
+          }
         }
       }
 

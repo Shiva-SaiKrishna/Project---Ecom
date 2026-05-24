@@ -38,6 +38,7 @@ export default function CartPage() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState("");
 
   const supabase = createClient();
 
@@ -47,7 +48,17 @@ export default function CartPage() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      setUser(user);
+      if (user) {
+        setUser(user);
+        const { data: profile } = await supabase
+          .from("customers")
+          .select("address")
+          .eq("id", user.id)
+          .single();
+        if (profile?.address) {
+          setDeliveryAddress(profile.address);
+        }
+      }
     };
     checkUser();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,6 +103,7 @@ export default function CartPage() {
             customer_id: user.id,
             total_amount: totalAmount,
             status: "pending",
+            delivery_address: deliveryAddress,
           },
         ])
         .select()
@@ -247,6 +259,20 @@ export default function CartPage() {
               </div>
 
               <div className="p-6 overflow-y-auto">
+                {/* Delivery Address */}
+                <div className="mb-8">
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
+                    Delivery Address
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Enter your full shipping address..."
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    className="w-full border border-gray-200 p-3 rounded-sm text-sm outline-none focus:border-[#0050d1] resize-none"
+                  ></textarea>
+                </div>
+
                 {/* Method Selector */}
                 <div className="grid grid-cols-3 gap-2 mb-8">
                   <button
@@ -372,14 +398,16 @@ export default function CartPage() {
               <div className="p-6 bg-gray-50 border-t border-gray-100">
                 <button
                   onClick={handlePaymentSubmit}
-                  disabled={isProcessingPayment}
-                  className="w-full bg-[#1a1a1a] text-white py-4 font-black rounded-sm hover:bg-[#0050d1] transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-[13px] disabled:opacity-80"
+                  disabled={isProcessingPayment || !deliveryAddress.trim()}
+                  className="w-full bg-[#1a1a1a] text-white py-4 font-black rounded-sm hover:bg-[#0050d1] transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-[13px] disabled:opacity-50"
                 >
                   {isProcessingPayment ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" /> Processing
                       Payment...
                     </>
+                  ) : !deliveryAddress.trim() ? (
+                    <>Enter Address to Pay</>
                   ) : (
                     <>Pay ₹{cartTotal} Securely</>
                   )}
