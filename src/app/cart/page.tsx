@@ -424,17 +424,68 @@ export default function CartPage() {
               >
                 <ArrowLeft className="w-4 h-4" /> Return To Shop
               </Link>
+              
+              {user && (
+                <Link
+                  href="/profile"
+                  className="bg-[#1a1a1a] hover:bg-gray-800 text-white font-bold px-10 py-4 text-sm transition-all flex items-center justify-center gap-2"
+                >
+                  <Package className="w-4 h-4" /> Recent Orders
+                </Link>
+              )}
+
               <a
                 href="https://wa.me/919440502488"
                 target="_blank"
                 rel="noreferrer"
                 className="bg-[#25D366] hover:bg-[#128C7E] text-white font-bold px-10 py-4 text-sm transition-all flex items-center justify-center gap-2"
               >
-                <MessageCircle className="w-4 h-4 fill-white" /> WhatsApp
-                Support
+                <MessageCircle className="w-4 h-4 fill-white" /> WhatsApp Support
               </a>
             </div>
           </div>
+
+          {/* Recent Orders Section for Empty Cart */}
+          {orders && orders.length > 0 && (
+            <div className="mt-8 bg-white border border-gray-200 p-8 shadow-sm">
+              <h3 className="text-lg font-black uppercase tracking-widest mb-8 flex items-center gap-3">
+                <Package className="w-5 h-5 text-[#0050d1]" /> Your Recent Orders
+              </h3>
+              <div className="space-y-4">
+                {orders.map((order, idx) => (
+                  <div
+                    key={idx}
+                    className="p-6 bg-gray-50 border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between group cursor-pointer hover:border-[#0050d1] transition-all gap-4"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                        Order {order.orderId} •{" "}
+                        {new Date(order.date).toLocaleDateString()}
+                      </p>
+                      {order.items.map((item: any, iIdx: number) => (
+                        <div key={iIdx} className="flex items-center gap-4">
+                          <div className="w-12 h-12 bg-white flex items-center justify-center border border-gray-200 shrink-0 overflow-hidden">
+                            <img src={item.image} alt={item.name} className="w-full h-full object-contain p-1" />
+                          </div>
+                          <h4 className="text-sm font-black text-[#1a1a1a] uppercase mt-1">
+                            {item.name} <span className="text-gray-400 text-xs">(x{item.quantity})</span>
+                          </h4>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="text-left md:text-right w-full md:w-auto mt-2 md:mt-0">
+                      <p className="text-lg font-black text-[#0050d1]">
+                        {order.total}
+                      </p>
+                      <p className="text-[10px] font-bold text-green-600 uppercase mt-1 bg-green-100 inline-block px-2 py-1 rounded-sm">
+                        Completed
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
