@@ -20,7 +20,7 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useState, useEffect } from "react";
 import jsPDF from "jspdf";
-import "jspdf-autotable";
+import autoTable from "jspdf-autotable";
 
 export default function CartPage() {
   const {
@@ -166,95 +166,137 @@ export default function CartPage() {
         .insert(orderItems);
       if (itemsError) throw itemsError;
 
-      // 3. Generate PDF Receipt
+      // 3. Generate Formal PDF Receipt
       const doc = new jsPDF();
       
-      // Header
-      doc.setFontSize(22);
-      doc.setTextColor(0, 80, 209); // #0050d1
-      doc.text("SRINIVASA COMPUTERS", 14, 20);
+      // Outer Page Border
+      doc.setLineWidth(0.5);
+      doc.rect(10, 10, 190, 277);
       
+      // Header Text
       doc.setFontSize(10);
-      doc.setTextColor(100);
-      doc.text("Pragathi Nagar S R Mallaiah COMPLEX", 14, 28);
-      doc.text("beside Kapila HOTEL, Nizamabad, Telangana 503003", 14, 34);
-      doc.text("Phone: +91 9440502488, +91 9059322500", 14, 40);
+      doc.setTextColor(0);
+      doc.text("Original for Recipient", 195, 15, { align: "right" });
       
-      // Invoice Details
       doc.setFontSize(16);
-      doc.setTextColor(0);
-      doc.text("TAX INVOICE", 150, 20);
-      doc.setFontSize(10);
-      doc.setTextColor(100);
-      doc.text(`Order ID: #${order.id.slice(0, 8).toUpperCase()}`, 150, 28);
-      doc.text(`Date: ${new Date().toLocaleDateString()}`, 150, 34);
-      doc.text(`Status: Pending Verification`, 150, 40);
+      doc.setFont("helvetica", "bold");
+      doc.text("TAX INVOICE", 105, 20, { align: "center" });
+      doc.setLineWidth(0.2);
+      doc.line(10, 25, 200, 25);
       
-      // Billed To
+      // Left Box: Seller Details
       doc.setFontSize(12);
-      doc.setTextColor(0);
-      doc.text("Billed To:", 14, 55);
-      doc.setFontSize(10);
-      doc.setTextColor(100);
-      doc.text(user.email || "Customer", 14, 62);
+      doc.setFont("helvetica", "bold");
+      doc.text("SRINIVASA COMPUTERS", 12, 32);
       
-      // Handle multi-line address
-      const splitAddress = doc.splitTextToSize(deliveryAddress, 80);
-      doc.text(splitAddress, 14, 68);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text("Pragathi Nagar S R Mallaiah COMPLEX", 12, 38);
+      doc.text("beside Kapila HOTEL, Nizamabad, Telangana 503003", 12, 43);
+      doc.text("Phone: +91 9440502488, +91 9059322500", 12, 48);
+      doc.text("GSTIN: PENDING", 12, 53);
       
-      // Table
-      const tableColumn = ["Item Description", "Qty", "Unit Price", "Total"];
-      const tableRows: any[] = [];
+      // Middle Line Divider
+      doc.line(100, 25, 100, 58);
       
-      cart.forEach((item) => {
-        const itemPrice = parseFloat(item.price.toString().replace(/[^\d.]/g, "")) || 0;
-        const total = itemPrice * item.quantity;
-        const itemData = [
-          item.name,
-          item.quantity.toString(),
-          `Rs. ${itemPrice.toLocaleString()}`,
-          `Rs. ${total.toLocaleString()}`,
-        ];
-        tableRows.push(itemData);
-      });
+      // Right Box: Invoice Details
+      doc.setFont("helvetica", "bold");
+      doc.text("Invoice No:", 102, 32);
+      doc.setFont("helvetica", "normal");
+      doc.text(`ORD-${order.id.slice(0, 8).toUpperCase()}`, 140, 32);
       
-      // Add Grand Total Row
-      tableRows.push(["", "", "Grand Total", `Rs. ${totalAmount.toLocaleString()}`]);
-
-      (doc as any).autoTable({
-        startY: Math.max(90, 68 + (splitAddress.length * 6) + 10),
-        head: [tableColumn],
-        body: tableRows,
-        theme: "striped",
-        headStyles: { fillColor: [0, 80, 209] },
-        styles: { fontSize: 10 },
-        columnStyles: {
-          0: { cellWidth: 90 },
-          1: { cellWidth: 20 },
-          2: { cellWidth: 40 },
-          3: { cellWidth: 40 },
-        },
-      });
-
-      // Payment Details (Below table)
-      const finalY = (doc as any).lastAutoTable.finalY || 150;
-      doc.setFontSize(12);
-      doc.setTextColor(0);
-      doc.text("Payment Details", 14, finalY + 15);
+      doc.setFont("helvetica", "bold");
+      doc.text("Dated:", 102, 40);
+      doc.setFont("helvetica", "normal");
+      doc.text(new Date().toLocaleDateString(), 140, 40);
       
-      doc.setFontSize(10);
-      doc.setTextColor(100);
-      doc.text(`Method: ${paymentMethod.toUpperCase()}`, 14, finalY + 22);
+      doc.setFont("helvetica", "bold");
+      doc.text("Payment Mode:", 102, 48);
+      doc.setFont("helvetica", "normal");
+      doc.text(paymentMethod.toUpperCase(), 140, 48);
+      
       if (paymentMethod === "upi") {
-        doc.text(`Transaction ID (UTR): ${transactionId}`, 14, finalY + 28);
+        doc.setFont("helvetica", "bold");
+        doc.text("Transaction ID:", 102, 53);
+        doc.setFont("helvetica", "normal");
+        doc.text(transactionId, 140, 53);
       }
       
-      // Footer
-      doc.setFontSize(10);
-      doc.setTextColor(150);
-      doc.text("Thank you for shopping with Srinivasa Computers!", 105, 280, { align: "center" });
+      doc.line(10, 58, 200, 58);
+      
+      // Billed To Section
+      doc.setFont("helvetica", "bold");
+      doc.text("Billed To:", 12, 65);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Email: ${user.email || "Customer"}`, 12, 70);
+      
+      const splitAddress = doc.splitTextToSize(`Address: ${deliveryAddress}`, 180);
+      doc.text(splitAddress, 12, 75);
+      
+      const addressHeight = splitAddress.length * 5;
+      const tableStartY = 75 + addressHeight + 5;
+      
+      // Table
+      const tableColumn = ["S.No", "Description of Goods", "Qty", "Rate", "Amount"];
+      const tableRows: any[] = [];
+      
+      cart.forEach((item, index) => {
+        const itemPrice = parseFloat(item.price.toString().replace(/[^\d.]/g, "")) || 0;
+        const total = itemPrice * item.quantity;
+        tableRows.push([
+          index + 1,
+          item.name,
+          `${item.quantity} Nos`,
+          `Rs. ${itemPrice.toLocaleString()}`,
+          `Rs. ${total.toLocaleString()}`,
+        ]);
+      });
 
-      doc.save(`Invoice_${order.id.slice(0, 8).toUpperCase()}.pdf`);
+      autoTable(doc, {
+        startY: tableStartY,
+        head: [tableColumn],
+        body: tableRows,
+        theme: "grid",
+        headStyles: { fillColor: [240, 240, 240], textColor: 0, fontStyle: "bold", lineColor: 0, lineWidth: 0.2 },
+        bodyStyles: { textColor: 0, lineColor: 0, lineWidth: 0.2 },
+        styles: { fontSize: 9, cellPadding: 3 },
+        columnStyles: {
+          0: { cellWidth: 15, halign: "center" },
+          1: { cellWidth: 85 },
+          2: { cellWidth: 20, halign: "center" },
+          3: { cellWidth: 35, halign: "right" },
+          4: { cellWidth: 35, halign: "right" },
+        },
+        foot: [["", "Grand Total", "", "", `Rs. ${totalAmount.toLocaleString()}`]],
+        footStyles: { fillColor: [240, 240, 240], textColor: 0, fontStyle: "bold", lineColor: 0, lineWidth: 0.2, halign: "right" }
+      });
+
+      // Footer Sections
+      const finalY = (doc as any).lastAutoTable?.finalY || 150;
+      
+      // Amount in words (simplified placeholder)
+      doc.setFont("helvetica", "bold");
+      doc.text("Amount Chargeable (in words):", 12, finalY + 10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`INR ${totalAmount.toLocaleString()} Only`, 12, finalY + 15);
+      
+      doc.line(10, finalY + 20, 200, finalY + 20);
+      
+      // Terms and Signatory Box
+      doc.setFont("helvetica", "bold");
+      doc.text("Terms & Conditions:", 12, finalY + 28);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text("1. Goods once sold will not be taken back.", 12, finalY + 33);
+      doc.text("2. Subject to Nizamabad jurisdiction.", 12, finalY + 38);
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text("For SRINIVASA COMPUTERS", 195, finalY + 28, { align: "right" });
+      doc.setFont("helvetica", "normal");
+      doc.text("Authorized Signatory", 195, finalY + 45, { align: "right" });
+
+      doc.save(`Tax_Invoice_${order.id.slice(0, 8).toUpperCase()}.pdf`);
 
       // 4. Clear Cart & Show Success
       const whatsappMsg = `New Order Placed! Order ID: ${order.id}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
