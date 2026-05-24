@@ -39,6 +39,8 @@ export default function CartPage() {
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [transactionId, setTransactionId] = useState("");
+  const [isLocating, setIsLocating] = useState(false);
 
   const supabase = createClient();
 
@@ -73,14 +75,50 @@ export default function CartPage() {
     setIsPaymentModalOpen(true);
   };
 
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+            {
+              headers: {
+                "Accept-Language": "en",
+              },
+            },
+          );
+          const data = await res.json();
+          if (data && data.display_name) {
+            setDeliveryAddress(data.display_name);
+          } else {
+            alert("Could not fetch address details.");
+          }
+        } catch (error) {
+          console.error(error);
+          alert("Error fetching address details.");
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        setIsLocating(false);
+        alert("Failed to get location. Please enter your address manually.");
+      },
+    );
+  };
+
   const handlePaymentSubmit = () => {
-    setIsProcessingPayment(true);
-    // Simulate secure banking authorization
-    setTimeout(() => {
-      setIsProcessingPayment(false);
-      setIsPaymentModalOpen(false);
-      handlePlaceOrder();
-    }, 2500);
+    if (paymentMethod === "upi" && transactionId.length !== 12) {
+      alert("Please enter exactly 12 digits for your UPI Transaction ID.");
+      return;
+    }
+    handlePlaceOrder();
   };
 
   const handlePlaceOrder = async () => {
@@ -104,6 +142,8 @@ export default function CartPage() {
             total_amount: totalAmount,
             status: "pending",
             delivery_address: deliveryAddress,
+            payment_method: paymentMethod,
+            transaction_id: paymentMethod === "upi" ? transactionId : null,
           },
         ])
         .select()
@@ -144,15 +184,14 @@ export default function CartPage() {
       XLSX.writeFile(wb, `Receipt_${order.id}.xlsx`);
 
       // 4. Clear Cart & Show Success
-      setIsOrdered(true);
-      clearCart();
-
-      // WhatsApp Notification
       const whatsappMsg = `New Order Placed! Order ID: ${order.id}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
       window.open(
         `https://wa.me/919440502488?text=${encodeURIComponent(whatsappMsg)}`,
         "_blank",
       );
+      clearCart();
+      setIsPaymentModalOpen(false);
+      setIsOrdered(true);
     } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
       alert(err.message || "Failed to place order");
     } finally {
@@ -261,9 +300,23 @@ export default function CartPage() {
               <div className="p-6 overflow-y-auto">
                 {/* Delivery Address */}
                 <div className="mb-8">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">
-                    Delivery Address
-                  </label>
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block">
+                      Delivery Address
+                    </label>
+                    <button
+                      onClick={handleGetLocation}
+                      disabled={isLocating}
+                      className="text-[10px] font-bold text-[#0050d1] hover:text-[#003d9e] uppercase tracking-widest flex items-center gap-1 disabled:opacity-50"
+                    >
+                      {isLocating ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        "📍"
+                      )}{" "}
+                      {isLocating ? "Locating..." : "Auto-Detect Location"}
+                    </button>
+                  </div>
                   <textarea
                     rows={3}
                     placeholder="Enter your full shipping address..."
@@ -321,8 +374,24 @@ export default function CartPage() {
                         Scan to pay with PhonePe
                       </p>
                       <p className="text-xs text-gray-400">
-                        Or use GPay, Paytm, BHIM
+                        Please transfer ₹{cartTotal} to our UPI account using
+                        the QR code above.
                       </p>
+                      <div className="pt-2">
+                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2 text-left">
+                          Enter 12-Digit Transaction ID (UTR)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={12}
+                          value={transactionId}
+                          onChange={(e) =>
+                            setTransactionId(e.target.value.replace(/\D/g, ""))
+                          }
+                          placeholder="e.g. 312345678901"
+                          className="w-full border border-gray-200 p-3 rounded-sm font-mono text-sm outline-none focus:border-[#0050d1] text-center tracking-widest"
+                        />
+                      </div>
                     </div>
                   )}
 
@@ -398,16 +467,22 @@ export default function CartPage() {
               <div className="p-6 bg-gray-50 border-t border-gray-100">
                 <button
                   onClick={handlePaymentSubmit}
-                  disabled={isProcessingPayment || !deliveryAddress.trim()}
+                  disabled={
+                    loading ||
+                    !deliveryAddress.trim() ||
+                    (paymentMethod === "upi" && transactionId.length !== 12)
+                  }
                   className="w-full bg-[#1a1a1a] text-white py-4 font-black rounded-sm hover:bg-[#0050d1] transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-[13px] disabled:opacity-50"
                 >
-                  {isProcessingPayment ? (
+                  {loading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" /> Processing
-                      Payment...
+                      <Loader2 className="w-5 h-5 animate-spin" /> Placing
+                      Order...
                     </>
                   ) : !deliveryAddress.trim() ? (
                     <>Enter Address to Pay</>
+                  ) : paymentMethod === "upi" && transactionId.length !== 12 ? (
+                    <>Enter 12-Digit UTR to Pay</>
                   ) : (
                     <>Pay ₹{cartTotal} Securely</>
                   )}
