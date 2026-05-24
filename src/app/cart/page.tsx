@@ -173,6 +173,11 @@ export default function CartPage() {
       doc.setLineWidth(0.5);
       doc.rect(10, 10, 190, 277);
       
+      // Watermark Background
+      doc.setFontSize(45);
+      doc.setTextColor(240, 240, 240); // Very light gray watermark
+      doc.text("SRINIVASA COMPUTERS", 25, 230, { angle: 45 });
+      
       // Header Text
       doc.setFontSize(10);
       doc.setTextColor(0);
@@ -184,10 +189,17 @@ export default function CartPage() {
       doc.setLineWidth(0.2);
       doc.line(10, 25, 200, 25);
       
-      // Left Box: Seller Details
-      doc.setFontSize(12);
+      // Left Box: Seller Details (SC Logo & Title)
+      doc.setFillColor(0, 80, 209);
+      doc.rect(12, 28, 10, 10, 'F'); // Blue logo box
+      doc.setFontSize(10);
+      doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
-      doc.text("SRINIVASA COMPUTERS", 12, 32);
+      doc.text("SC", 14, 35); // SC inside blue box
+      
+      doc.setFontSize(14);
+      doc.setTextColor(0);
+      doc.text("SRINIVASA COMPUTERS", 25, 35);
       
       doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
