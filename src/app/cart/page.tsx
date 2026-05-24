@@ -14,6 +14,7 @@ import {
   X,
   Loader2,
   ShieldCheck,
+  Package,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import Image from "next/image";
@@ -42,6 +43,7 @@ export default function CartPage() {
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [transactionId, setTransactionId] = useState("");
   const [isLocating, setIsLocating] = useState(false);
+  const [orders, setOrders] = useState<any[]>([]);
 
   const supabase = createClient();
 
@@ -61,6 +63,46 @@ export default function CartPage() {
         if (profile?.address) {
           setDeliveryAddress(profile.address);
         }
+
+        // Fetch user's recent orders
+        const { data: ordersData } = await supabase
+          .from("orders")
+          .select("*, order_items(*)")
+          .eq("customer_id", user.id)
+          .order("created_at", { ascending: false });
+
+        const { data: productsData } = await supabase
+          .from("products")
+          .select("id, name");
+          
+        const productMap: Record<string, string> = {};
+        if (productsData) {
+          productsData.forEach(p => {
+            productMap[p.id] = p.name;
+          });
+        }
+
+        const formattedOrders = (ordersData || []).map((o) => ({
+          orderId: o.id.substring(0, 8),
+          items: o.order_items.map((i: any) => {
+            const productName = productMap[i.product_id] || `Item ${i.product_id.substring(0, 8)}`;
+            let img = "/ease-1000.png";
+            if (productName.toLowerCase().includes("inx")) img = "/inx-4000.png";
+            else if (productName.toLowerCase().includes("laserjet")) img = "/hp_laserjet_m126nw.png";
+            else if (productName.toLowerCase().includes("camera")) img = "/cpplus_dome_camera.png";
+            else if (productName.toLowerCase().includes("laptop")) img = "/cat_laptops.png";
+            
+            return {
+              name: productName,
+              quantity: i.quantity,
+              price: i.price_at_purchase,
+              image: img
+            };
+          }),
+          total: `₹${o.total_amount}`,
+          date: o.created_at,
+        }));
+        setOrders(formattedOrders);
       }
     };
     checkUser();
@@ -750,6 +792,49 @@ export default function CartPage() {
             </div>
           </div>
         </div>
+
+        {/* Recent Orders Section */}
+        {orders && orders.length > 0 && (
+          <div className="mt-16 bg-white border border-gray-200 p-8 shadow-sm">
+            <h3 className="text-lg font-black uppercase tracking-widest mb-8 flex items-center gap-3">
+              <Package className="w-5 h-5 text-[#0050d1]" /> Your Recent Orders
+            </h3>
+            <div className="space-y-4">
+              {orders.map((order, idx) => (
+                <div
+                  key={idx}
+                  className="p-6 bg-gray-50 border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between group cursor-pointer hover:border-[#0050d1] transition-all gap-4"
+                >
+                  <div className="flex flex-col gap-3">
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                      Order {order.orderId} •{" "}
+                      {new Date(order.date).toLocaleDateString()}
+                    </p>
+                    {order.items.map((item: any, iIdx: number) => (
+                      <div key={iIdx} className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-white flex items-center justify-center border border-gray-200 shrink-0 overflow-hidden">
+                          <img src={item.image} alt={item.name} className="w-full h-full object-contain p-1" />
+                        </div>
+                        <h4 className="text-sm font-black text-[#1a1a1a] uppercase mt-1">
+                          {item.name} <span className="text-gray-400 text-xs">(x{item.quantity})</span>
+                        </h4>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-left md:text-right w-full md:w-auto mt-2 md:mt-0">
+                    <p className="text-lg font-black text-[#0050d1]">
+                      {order.total}
+                    </p>
+                    <p className="text-[10px] font-bold text-green-600 uppercase mt-1 bg-green-100 inline-block px-2 py-1 rounded-sm">
+                      Completed
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );
