@@ -45,18 +45,32 @@ export default function ProfilePage() {
           // Load real orders from Supabase
           const { data: ordersData } = await supabase
             .from("orders")
-            .select("*, order_items(*)")
+            .select(`
+              *,
+              order_items (
+                *,
+                products ( name )
+              )
+            `)
             .eq("customer_id", user.id)
             .order("created_at", { ascending: false });
 
           // Map to match the existing UI state format roughly
           const formattedOrders = (ordersData || []).map((o) => ({
             orderId: o.id.substring(0, 8),
-            items: o.order_items.map((i: any) => ({
-              name: `Item ${i.product_id}`,
-              quantity: i.quantity,
-              price: i.price_at_purchase,
-            })),
+            items: o.order_items.map((i: any) => {
+              const productName = i.products?.name || `Item ${i.product_id.substring(0, 8)}`;
+              let img = "/ease-1000.png"; // Default
+              if (productName.toLowerCase().includes("inx")) img = "/inx-4000.png";
+              else if (productName.toLowerCase().includes("laserjet") || productName.toLowerCase().includes("printer")) img = "/printer.png";
+              
+              return {
+                name: productName,
+                quantity: i.quantity,
+                price: i.price_at_purchase,
+                image: img
+              };
+            }),
             total: `₹${o.total_amount}`,
             date: o.created_at,
             userEmail: user.email,
@@ -159,21 +173,21 @@ export default function ProfilePage() {
                       key={idx}
                       className="p-6 bg-gray-50 border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between group cursor-pointer hover:border-[#0050d1] transition-all gap-4"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-white flex items-center justify-center border border-gray-200 shrink-0">
-                          <Package className="w-6 h-6 text-[#0050d1]" />
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                            Order {order.orderId} •{" "}
-                            {new Date(order.date).toLocaleDateString()}
-                          </p>
-                          <h4 className="text-sm font-black text-[#1a1a1a] uppercase mt-1">
-                            {order.items
-                              .map((i: any) => `${i.name} (x${i.quantity})`)
-                              .join(", ")}
-                          </h4>
-                        </div>
+                      <div className="flex flex-col gap-3">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                          Order {order.orderId} •{" "}
+                          {new Date(order.date).toLocaleDateString()}
+                        </p>
+                        {order.items.map((item: any, iIdx: number) => (
+                          <div key={iIdx} className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-white flex items-center justify-center border border-gray-200 shrink-0 overflow-hidden">
+                              <img src={item.image} alt={item.name} className="w-full h-full object-contain p-1" />
+                            </div>
+                            <h4 className="text-sm font-black text-[#1a1a1a] uppercase mt-1">
+                              {item.name} <span className="text-gray-400 text-xs">(x{item.quantity})</span>
+                            </h4>
+                          </div>
+                        ))}
                       </div>
                       <div className="text-left md:text-right w-full md:w-auto mt-2 md:mt-0">
                         <p className="text-lg font-black text-[#0050d1]">
