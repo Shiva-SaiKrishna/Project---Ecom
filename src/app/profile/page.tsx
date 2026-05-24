@@ -68,7 +68,9 @@ export default function ProfilePage() {
               const productName = productMap[i.product_id] || `Item ${i.product_id.substring(0, 8)}`;
               let img = "/ease-1000.png"; // Default
               if (productName.toLowerCase().includes("inx")) img = "/inx-4000.png";
-              else if (productName.toLowerCase().includes("laserjet") || productName.toLowerCase().includes("printer")) img = "/printer.png";
+              else if (productName.toLowerCase().includes("laserjet")) img = "/hp_laserjet_m126nw.png";
+              else if (productName.toLowerCase().includes("camera")) img = "/cpplus_dome_camera.png";
+              else if (productName.toLowerCase().includes("laptop")) img = "/cat_laptops.png";
               
               return {
                 name: productName,
