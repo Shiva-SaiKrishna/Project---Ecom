@@ -19,7 +19,8 @@ import { useCart } from "@/context/CartContext";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useState, useEffect } from "react";
-import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
 
 export default function CartPage() {
   const {
@@ -165,23 +166,95 @@ export default function CartPage() {
         .insert(orderItems);
       if (itemsError) throw itemsError;
 
-      // 3. Generate Excel Receipt
-      const excelData = cart.map((item) => ({
-        "Order ID": order.id,
-        "Item Name": item.name,
-        Quantity: item.quantity,
-        Price: item.price,
-        Total:
-          typeof item.price === "number"
-            ? item.price * item.quantity
-            : item.price,
-        Date: new Date().toLocaleDateString(),
-      }));
+      // 3. Generate PDF Receipt
+      const doc = new jsPDF();
+      
+      // Header
+      doc.setFontSize(22);
+      doc.setTextColor(0, 80, 209); // #0050d1
+      doc.text("SRINIVASA COMPUTERS", 14, 20);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text("Pragathi Nagar S R Mallaiah COMPLEX", 14, 28);
+      doc.text("beside Kapila HOTEL, Nizamabad, Telangana 503003", 14, 34);
+      doc.text("Phone: +91 9440502488, +91 9059322500", 14, 40);
+      
+      // Invoice Details
+      doc.setFontSize(16);
+      doc.setTextColor(0);
+      doc.text("TAX INVOICE", 150, 20);
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Order ID: #${order.id.slice(0, 8).toUpperCase()}`, 150, 28);
+      doc.text(`Date: ${new Date().toLocaleDateString()}`, 150, 34);
+      doc.text(`Status: Pending Verification`, 150, 40);
+      
+      // Billed To
+      doc.setFontSize(12);
+      doc.setTextColor(0);
+      doc.text("Billed To:", 14, 55);
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(user.email || "Customer", 14, 62);
+      
+      // Handle multi-line address
+      const splitAddress = doc.splitTextToSize(deliveryAddress, 80);
+      doc.text(splitAddress, 14, 68);
+      
+      // Table
+      const tableColumn = ["Item Description", "Qty", "Unit Price", "Total"];
+      const tableRows: any[] = [];
+      
+      cart.forEach((item) => {
+        const itemPrice = parseFloat(item.price.toString().replace(/[^\d.]/g, "")) || 0;
+        const total = itemPrice * item.quantity;
+        const itemData = [
+          item.name,
+          item.quantity.toString(),
+          `Rs. ${itemPrice.toLocaleString()}`,
+          `Rs. ${total.toLocaleString()}`,
+        ];
+        tableRows.push(itemData);
+      });
+      
+      // Add Grand Total Row
+      tableRows.push(["", "", "Grand Total", `Rs. ${totalAmount.toLocaleString()}`]);
 
-      const ws = XLSX.utils.json_to_sheet(excelData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Receipt");
-      XLSX.writeFile(wb, `Receipt_${order.id}.xlsx`);
+      (doc as any).autoTable({
+        startY: Math.max(90, 68 + (splitAddress.length * 6) + 10),
+        head: [tableColumn],
+        body: tableRows,
+        theme: "striped",
+        headStyles: { fillColor: [0, 80, 209] },
+        styles: { fontSize: 10 },
+        columnStyles: {
+          0: { cellWidth: 90 },
+          1: { cellWidth: 20 },
+          2: { cellWidth: 40 },
+          3: { cellWidth: 40 },
+        },
+      });
+
+      // Payment Details (Below table)
+      const finalY = (doc as any).lastAutoTable.finalY || 150;
+      doc.setFontSize(12);
+      doc.setTextColor(0);
+      doc.text("Payment Details", 14, finalY + 15);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Method: ${paymentMethod.toUpperCase()}`, 14, finalY + 22);
+      if (paymentMethod === "upi") {
+        doc.text(`Transaction ID (UTR): ${transactionId}`, 14, finalY + 28);
+      }
+      
+      // Footer
+      doc.setFontSize(10);
+      doc.setTextColor(150);
+      doc.text("Thank you for shopping with Srinivasa Computers!", 105, 280, { align: "center" });
+
+      doc.save(`Invoice_${order.id.slice(0, 8).toUpperCase()}.pdf`);
 
       // 4. Clear Cart & Show Success
       const whatsappMsg = `New Order Placed! Order ID: ${order.id}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
