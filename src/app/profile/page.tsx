@@ -45,21 +45,27 @@ export default function ProfilePage() {
           // Load real orders from Supabase
           const { data: ordersData } = await supabase
             .from("orders")
-            .select(`
-              *,
-              order_items (
-                *,
-                products ( name )
-              )
-            `)
+            .select("*, order_items(*)")
             .eq("customer_id", user.id)
             .order("created_at", { ascending: false });
+
+          // Fetch all products to map names
+          const { data: productsData } = await supabase
+            .from("products")
+            .select("id, name");
+            
+          const productMap: Record<string, string> = {};
+          if (productsData) {
+            productsData.forEach(p => {
+              productMap[p.id] = p.name;
+            });
+          }
 
           // Map to match the existing UI state format roughly
           const formattedOrders = (ordersData || []).map((o) => ({
             orderId: o.id.substring(0, 8),
             items: o.order_items.map((i: any) => {
-              const productName = i.products?.name || `Item ${i.product_id.substring(0, 8)}`;
+              const productName = productMap[i.product_id] || `Item ${i.product_id.substring(0, 8)}`;
               let img = "/ease-1000.png"; // Default
               if (productName.toLowerCase().includes("inx")) img = "/inx-4000.png";
               else if (productName.toLowerCase().includes("laserjet") || productName.toLowerCase().includes("printer")) img = "/printer.png";
