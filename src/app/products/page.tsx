@@ -667,11 +667,14 @@ function ProductCard({
 
 function ProductsContent() {
   const searchParams = useSearchParams();
-  const [selectedBrands, setSelectedBrands] = useState<Record<string, string>>(
-    {},
-  );
+  const [selectedBrands, setSelectedBrands] = useState<Record<string, string>>({});
   const [dbProducts, setDbProducts] = useState<any[]>([]);
   const supabase = createClient();
+  
+  // NEW FILTERS STATE
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [sortBy, setSortBy] = useState("featured");
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -690,18 +693,43 @@ function ProductsContent() {
     ...allProducts.filter((p) => !dbProducts.find((dp) => dp.name === p.name)),
   ];
 
+  // Apply Search, Category, and Sort Filters
+  const getPriceValue = (price: any) => {
+    if (typeof price === "number") return price;
+    if (typeof price === "string") {
+      const num = parseInt(price.replace(/[^\d]/g, ""), 10);
+      if (!isNaN(num)) return num;
+    }
+    return 99999999; // "Call for price"
+  };
+
+  const filteredProducts = mergedProducts.filter(p => {
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          (p.brand && p.brand.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesCategory = activeCategory === "all" || p.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  }).sort((a, b) => {
+    if (sortBy === "price-low") return getPriceValue(a.price) - getPriceValue(b.price);
+    if (sortBy === "price-high") return getPriceValue(b.price) - getPriceValue(a.price);
+    return 0; // featured
+  });
+
+  const isFiltering = searchQuery !== "" || activeCategory !== "all" || sortBy !== "featured";
+
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash) {
-      const id = hash.substring(1);
-      const element = document.getElementById(id);
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+    if (!isFiltering) {
+      const hash = window.location.hash;
+      if (hash) {
+        const id = hash.substring(1);
+        const element = document.getElementById(id);
+        if (element) {
+          setTimeout(() => {
+            element.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+        }
       }
     }
-  }, [searchParams]);
+  }, [searchParams, isFiltering]);
 
   const toggleBrand = (sectionId: string, brand: string) => {
     setSelectedBrands((prev) => ({
@@ -727,78 +755,155 @@ function ProductsContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        {sections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="mb-24 scroll-mt-24"
-          >
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 bg-[#0050d1] flex items-center justify-center text-white rounded-sm">
-                <section.icon className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-black text-[#1a1a1a] uppercase tracking-tighter">
-                  {section.title}
-                </h2>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                  {section.subtitle}
-                </p>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 py-12 flex flex-col md:flex-row gap-8">
+        
+        {/* Sidebar Filters */}
+        <div className="w-full md:w-64 shrink-0 space-y-8">
+          {/* Search */}
+          <div>
+            <h3 className="text-sm font-black uppercase tracking-widest mb-3">Search</h3>
+            <input 
+              type="text" 
+              placeholder="Search products..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full border border-gray-200 p-3 text-sm font-bold outline-none focus:border-[#0050d1]"
+            />
+          </div>
+
+          {/* Categories */}
+          <div>
+            <h3 className="text-sm font-black uppercase tracking-widest mb-3">Categories</h3>
+            <div className="space-y-2">
+              <button 
+                onClick={() => setActiveCategory("all")}
+                className={`block text-[11px] font-black uppercase tracking-widest w-full text-left px-4 py-3 transition-colors ${activeCategory === "all" ? "bg-[#1a1a1a] text-white" : "bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300"}`}
+              >
+                All Products
+              </button>
+              {sections.map(s => (
+                <button 
+                  key={s.id}
+                  onClick={() => setActiveCategory(s.id)}
+                  className={`block text-[11px] font-black uppercase tracking-widest w-full text-left px-4 py-3 transition-colors ${activeCategory === s.id ? "bg-[#1a1a1a] text-white" : "bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300"}`}
+                >
+                  {s.title}
+                </button>
+              ))}
             </div>
+          </div>
 
-            {section.brands && (
-              <div className="flex flex-wrap gap-2 mb-8">
-                {mergedProducts
-                  .filter((p) => p.category === section.id)
-                  .reduce((brands: string[], p) => {
-                    if (p.brand && !brands.includes(p.brand))
-                      brands.push(p.brand);
-                    return brands;
-                  }, [])
-                  .map((brand) => (
-                    <button
-                      key={brand}
-                      onClick={() => toggleBrand(section.id, brand)}
-                      className={`text-[10px] font-black px-4 py-1.5 border transition-all uppercase tracking-wider ${
-                        selectedBrands[section.id] === brand
-                          ? "bg-[#0050d1] border-[#0050d1] text-white"
-                          : "bg-white border-gray-200 text-gray-500 hover:bg-gray-50"
-                      }`}
-                    >
-                      {brand}
-                    </button>
-                  ))}
-                {selectedBrands[section.id] && (
-                  <button
-                    onClick={() => toggleBrand(section.id, "")}
-                    className="text-[10px] font-black px-4 py-1.5 border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-all uppercase tracking-wider"
-                  >
-                    Clear Filter
-                  </button>
-                )}
-              </div>
-            )}
+          {/* Sort */}
+          <div>
+            <h3 className="text-sm font-black uppercase tracking-widest mb-3">Sort By</h3>
+            <select 
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="w-full border border-gray-200 p-3 text-sm outline-none focus:border-[#0050d1] uppercase tracking-wider font-bold text-gray-700 bg-white"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-px bg-gray-200 border border-gray-200">
-              {mergedProducts
-                .filter((p) => {
-                  const categoryMatch =
-                    p.category === section.id ||
-                    (section.id === "gaming-setup" &&
-                      p.category === "imported-laptops");
-                  const brandMatch =
-                    !selectedBrands[section.id] ||
-                    p.brand === selectedBrands[section.id];
-                  return categoryMatch && brandMatch;
-                })
-                .map((product) => (
+        {/* Main Content Area */}
+        <div className="flex-grow">
+          {isFiltering ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-gray-200 border border-gray-200">
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
-                ))}
+                ))
+              ) : (
+                <div className="col-span-full bg-white p-12 text-center border border-gray-200">
+                  <p className="text-gray-400 font-bold uppercase tracking-widest">No products found matching your filters.</p>
+                  <button 
+                    onClick={() => { setSearchQuery(""); setActiveCategory("all"); setSortBy("featured"); }}
+                    className="mt-6 bg-[#0050d1] text-white px-6 py-3 font-black text-[10px] uppercase tracking-widest"
+                  >
+                    Clear All Filters
+                  </button>
+                </div>
+              )}
             </div>
-          </section>
-        ))}
+          ) : (
+            <>
+              {sections.map((section) => (
+                <section
+                  key={section.id}
+                  id={section.id}
+                  className="mb-24 scroll-mt-24"
+                >
+                  <div className="flex items-center gap-4 mb-8">
+                    <div className="w-12 h-12 bg-[#0050d1] flex items-center justify-center text-white rounded-sm">
+                      <section.icon className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-black text-[#1a1a1a] uppercase tracking-tighter">
+                        {section.title}
+                      </h2>
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                        {section.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  {section.brands && (
+                    <div className="flex flex-wrap gap-2 mb-8">
+                      {mergedProducts
+                        .filter((p) => p.category === section.id)
+                        .reduce((brands: string[], p) => {
+                          if (p.brand && !brands.includes(p.brand))
+                            brands.push(p.brand);
+                          return brands;
+                        }, [])
+                        .map((brand) => (
+                          <button
+                            key={brand}
+                            onClick={() => toggleBrand(section.id, brand)}
+                            className={`text-[10px] font-black px-4 py-1.5 border transition-all uppercase tracking-wider ${
+                              selectedBrands[section.id] === brand
+                                ? "bg-[#0050d1] border-[#0050d1] text-white"
+                                : "bg-white border-gray-200 text-gray-500 hover:bg-gray-50"
+                            }`}
+                          >
+                            {brand}
+                          </button>
+                        ))}
+                      {selectedBrands[section.id] && (
+                        <button
+                          onClick={() => toggleBrand(section.id, "")}
+                          className="text-[10px] font-black px-4 py-1.5 border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-all uppercase tracking-wider"
+                        >
+                          Clear Filter
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-gray-200 border border-gray-200">
+                    {mergedProducts
+                      .filter((p) => {
+                        const categoryMatch =
+                          p.category === section.id ||
+                          (section.id === "gaming-setup" &&
+                            p.category === "imported-laptops");
+                        const brandMatch =
+                          !selectedBrands[section.id] ||
+                          p.brand === selectedBrands[section.id];
+                        return categoryMatch && brandMatch;
+                      })
+                      .map((product) => (
+                        <ProductCard key={product.id} product={product} />
+                      ))}
+                  </div>
+                </section>
+              ))}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
