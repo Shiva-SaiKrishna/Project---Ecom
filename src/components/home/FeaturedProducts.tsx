@@ -231,7 +231,7 @@ export default function FeaturedProducts() {
                 </h3>
 
                 <ul className="mb-6 space-y-1.5 flex-grow">
-                  {product.features.map((feature) => (
+                  {product.features.map((feature: string) => (
                     <li
                       key={feature}
                       className="flex items-center gap-2 text-[11px] text-gray-500 font-medium"
