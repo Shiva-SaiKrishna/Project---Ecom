@@ -350,7 +350,29 @@ export default function CartPage() {
       doc.setFont("helvetica", "normal");
       doc.text("Authorized Signatory", 195, finalY + 45, { align: "right" });
 
+      // 3.5 Send Automated Email Invoice
+      try {
+        await fetch("/api/send-invoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.email,
+            orderId: order.id,
+            amount: totalAmount,
+            items: cart.map(item => ({
+              name: item.name,
+              quantity: item.quantity,
+              price: parseFloat(item.price.toString().replace(/[^\d.]/g, "")) || 0
+            })),
+            customerName: user.user_metadata?.full_name || user.email?.split("@")[0] || "Valued Customer"
+          })
+        });
+      } catch (e) {
+        console.error("Failed to send email invoice:", e);
+      }
+
       doc.save(`Tax_Invoice_${order.id.slice(0, 8).toUpperCase()}.pdf`);
+
 
       // 4. Clear Cart & Show Success
       const whatsappMsg = `New Order Placed! Order ID: ${order.id}\nItems: ${cart.map((i) => `${i.name} (x${i.quantity})`).join(", ")}`;
