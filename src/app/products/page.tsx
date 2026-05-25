@@ -15,6 +15,8 @@ import {
   MousePointer2,
   Battery,
   Camera,
+  BadgeCheck,
+  MessageSquare,
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
@@ -571,6 +573,212 @@ function ProductEnquiryModal({
   );
 }
 
+function ProductReviewsModal({
+  product,
+  isOpen,
+  onClose,
+}: {
+  product: any;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const [hasBought, setHasBought] = useState(false);
+  
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const supabase = createClient();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    
+    const fetchReviewsAndAuth = async () => {
+      setLoading(true);
+      if (!supabase) return;
+
+      // 1. Auth check
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUser(user);
+        
+        // 2. Check if they bought it
+        const { data: orders } = await supabase
+          .from("orders")
+          .select("id, order_items!inner(product_id)")
+          .eq("customer_id", user.id)
+          .eq("order_items.product_id", product.id)
+          .limit(1);
+          
+        if (orders && orders.length > 0) {
+          setHasBought(true);
+        }
+      }
+
+      // 3. Fetch Reviews
+      const { data: reviewsData } = await supabase
+        .from("reviews")
+        .select("*, customers(name)")
+        .eq("product_id", product.id)
+        .order("created_at", { ascending: false });
+        
+      if (reviewsData) {
+        setReviews(reviewsData);
+      }
+      setLoading(false);
+    };
+    
+    fetchReviewsAndAuth();
+  }, [isOpen, product.id]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return alert("Please login first.");
+    if (!supabase) return;
+    
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("reviews").insert([{
+        product_id: product.id,
+        customer_id: user.id,
+        rating,
+        comment
+      }]);
+      
+      if (error) throw error;
+      
+      // Refresh reviews
+      const { data: reviewsData } = await supabase
+        .from("reviews")
+        .select("*, customers(name)")
+        .eq("product_id", product.id)
+        .order("created_at", { ascending: false });
+      
+      if (reviewsData) setReviews(reviewsData);
+      setComment("");
+      setRating(5);
+      alert("Review posted successfully!");
+    } catch (err: any) {
+      alert(err.message || "Failed to post review");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white max-w-2xl w-full max-h-[85vh] flex flex-col border border-gray-200 relative">
+        <div className="p-6 border-b border-gray-200 flex justify-between items-center bg-[#f9f9f9]">
+          <h2 className="text-xl font-black uppercase tracking-tighter italic">
+            Customer Reviews
+          </h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-black">
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+        
+        <div className="p-6 overflow-y-auto flex-grow bg-white">
+          <p className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-6">
+            {product.name}
+          </p>
+
+          {loading ? (
+            <div className="py-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-[#0050d1]" /></div>
+          ) : (
+            <div className="space-y-6">
+              {/* Review Form */}
+              {user ? (
+                <form onSubmit={handleSubmit} className="bg-gray-50 p-6 border border-gray-200">
+                  <h3 className="text-sm font-black uppercase tracking-widest mb-4">Write a Review</h3>
+                  
+                  {hasBought ? (
+                    <div className="inline-flex items-center gap-1 text-[10px] font-black text-green-700 bg-green-100 px-2 py-1 uppercase tracking-widest mb-4">
+                      <BadgeCheck className="w-3 h-3" /> Verified Buyer
+                    </div>
+                  ) : (
+                    <p className="text-xs text-gray-500 mb-4 font-medium italic">You haven't purchased this item yet, but you can still leave a review.</p>
+                  )}
+
+                  <div className="mb-4">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-2">Rating</label>
+                    <select 
+                      value={rating} 
+                      onChange={(e) => setRating(Number(e.target.value))}
+                      className="border border-gray-200 p-2 text-sm outline-none w-32"
+                    >
+                      <option value="5">5 - Excellent</option>
+                      <option value="4">4 - Good</option>
+                      <option value="3">3 - Average</option>
+                      <option value="2">2 - Poor</option>
+                      <option value="1">1 - Terrible</option>
+                    </select>
+                  </div>
+                  
+                  <textarea
+                    required
+                    placeholder="Share your experience with this product..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="w-full border border-gray-200 p-4 text-sm outline-none focus:border-[#0050d1] min-h-[100px] mb-4"
+                  />
+                  
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="bg-[#0050d1] text-white px-6 py-3 font-black text-xs uppercase tracking-widest hover:bg-[#003d9e] disabled:opacity-50"
+                  >
+                    {submitting ? "Posting..." : "Post Review"}
+                  </button>
+                </form>
+              ) : (
+                <div className="bg-blue-50 border border-blue-100 p-6 text-center">
+                  <p className="text-sm font-bold text-[#0050d1] mb-2">Want to write a review?</p>
+                  <Link href="/login" className="text-xs font-black bg-[#0050d1] text-white px-6 py-2 uppercase tracking-widest inline-block mt-2">Login Here</Link>
+                </div>
+              )}
+
+              {/* Reviews List */}
+              <div className="pt-6 border-t border-gray-200 space-y-6">
+                <h3 className="text-sm font-black uppercase tracking-widest">Recent Reviews ({reviews.length})</h3>
+                
+                {reviews.length === 0 ? (
+                  <p className="text-sm text-gray-400 font-medium py-8 text-center">No reviews yet. Be the first to review!</p>
+                ) : (
+                  reviews.map(review => (
+                    <div key={review.id} className="border-b border-gray-100 pb-6">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <p className="text-sm font-black text-[#1a1a1a] flex items-center gap-2">
+                            {review.customers?.name || "Customer"} 
+                            <BadgeCheck className="w-4 h-4 text-green-600" />
+                          </p>
+                          <p className="text-[10px] text-gray-400 font-bold tracking-widest mt-1">
+                            {new Date(review.created_at).toLocaleDateString("en-IN")}
+                          </p>
+                        </div>
+                        <div className="flex gap-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className={`w-3 h-3 ${i < review.rating ? "fill-[#f5a623] text-[#f5a623]" : "fill-gray-200 text-gray-200"}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 mt-3 leading-relaxed">{review.comment}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProductCard({
   product,
 }: {
@@ -578,6 +786,7 @@ function ProductCard({
 }) {
   const { addToCart } = useCart();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isReviewsOpen, setIsReviewsOpen] = useState(false);
 
   return (
     <>
@@ -602,14 +811,19 @@ function ProductCard({
         </div>
 
         <div className="p-6 pt-0 flex flex-col flex-grow">
-          <div className="flex items-center gap-1 mb-2">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-3 h-3 fill-[#f5a623] text-[#f5a623]" />
-            ))}
-            <span className="text-[11px] text-gray-400 ml-1 font-bold">
-              ({product.rating || "4.9"})
+          <button 
+            onClick={() => setIsReviewsOpen(true)}
+            className="flex items-center gap-1 mb-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-sm transition-colors cursor-pointer group/rating"
+          >
+            <div className="flex">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="w-3 h-3 fill-[#f5a623] text-[#f5a623]" />
+              ))}
+            </div>
+            <span className="text-[11px] text-gray-400 ml-1 font-bold group-hover/rating:text-[#0050d1]">
+              Reviews
             </span>
-          </div>
+          </button>
 
           <h3 className="text-sm font-black text-[#1a1a1a] mb-2 leading-snug group-hover:text-[#0050d1] transition-colors uppercase tracking-tight">
             {product.name}
@@ -660,6 +874,11 @@ function ProductCard({
         product={product}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+      />
+      <ProductReviewsModal
+        product={product}
+        isOpen={isReviewsOpen}
+        onClose={() => setIsReviewsOpen(false)}
       />
     </>
   );
