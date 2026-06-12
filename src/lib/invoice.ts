@@ -82,14 +82,14 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(0);
-  doc.text("S.R. Mallaiah Complex, Beside Kapila Hotel,", 75, 15);
-  doc.text("Hyderabad Road, Nizamabad-503 001", 75, 19);
-  doc.text("E-mail: srinivasacomputers@hotmail.com", 75, 23);
+  doc.text("S.R. Mallaiah Complex, Beside Kapila Hotel,", 92, 15);
+  doc.text("Hyderabad Road, Nizamabad-503 001", 92, 19);
+  doc.text("E-mail: srinivasacomputers@hotmail.com", 92, 23);
 
   // Right Details
   doc.setFont("helvetica", "bold");
-  doc.text("Cell: 94405 02488", 150, 15);
-  doc.text("GSTIN: 36AOJPB9456L1ZG", 150, 19);
+  doc.text("Cell: 94405 02488", 198, 15, { align: "right" });
+  doc.text("GSTIN: 36AOJPB9456L1ZG", 198, 19, { align: "right" });
 
   // Horizontal line separator
   doc.setDrawColor(0);
@@ -156,6 +156,7 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
     head: [tableColumn],
     body: tableRows,
     theme: "grid",
+    margin: { left: 8, right: 8 },
     headStyles: {
       fillColor: [255, 255, 255], // White header
       textColor: [0, 0, 0],       // Black text
