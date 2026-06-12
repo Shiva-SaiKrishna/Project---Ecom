@@ -31,31 +31,64 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
     .single();
   if (orderError) throw orderError;
 
-  let customerName = "Customer";
+  let customerName = "Walk-in Customer";
   let customerEmail = "";
+  let items = [];
 
-  if (orderData.customer_id) {
-    const { data: customerData } = await supabase
-      .from("customers")
-      .select("full_name, email")
-      .eq("id", orderData.customer_id)
-      .single();
-    if (customerData) {
-      customerName = customerData.full_name || "Customer";
-      customerEmail = customerData.email || "";
+  const isStorePurchase = orderData.delivery_address && orderData.delivery_address.includes("IN-STORE:");
+
+  if (isStorePurchase) {
+    // Parse name and phone from the store purchase details
+    const nameMatch = orderData.delivery_address.match(/Customer:\s*([^|]+)/);
+    if (nameMatch && nameMatch[1]) {
+      customerName = nameMatch[1].trim();
     }
-  }
+    const phoneMatch = orderData.delivery_address.match(/Phone:\s*([^|]+)/);
+    if (phoneMatch && phoneMatch[1]) {
+      customerEmail = `Phone: ${phoneMatch[1].trim()}`;
+    }
 
-  // Fetch all products to map names
-  const { data: productsData } = await supabase
-    .from("products")
-    .select("id, name");
-  
-  const productMap = new Map();
-  if (productsData) {
-    productsData.forEach(p => {
-      productMap.set(p.id, p.name);
-    });
+    // Parse product description from the store purchase details
+    const storeMatch = orderData.delivery_address.match(/IN-STORE:\s*([^|]+)/);
+    const description = storeMatch && storeMatch[1] ? storeMatch[1].trim() : "Store Purchase";
+
+    items = [{
+      id: "manual",
+      product_name: description,
+      quantity: 1,
+      price: Number(orderData.total_amount)
+    }];
+  } else {
+    if (orderData.customer_id) {
+      const { data: customerData } = await supabase
+        .from("customers")
+        .select("full_name, email")
+        .eq("id", orderData.customer_id)
+        .single();
+      if (customerData) {
+        customerName = customerData.full_name || "Customer";
+        customerEmail = customerData.email || "";
+      }
+    }
+
+    // Fetch all products to map names
+    const { data: productsData } = await supabase
+      .from("products")
+      .select("id, name");
+    
+    const productMap = new Map();
+    if (productsData) {
+      productsData.forEach(p => {
+        productMap.set(p.id, p.name);
+      });
+    }
+
+    items = orderData.order_items.map((it: any) => ({
+      id: it.id,
+      product_name: productMap.get(it.product_id) || `Product ${it.product_id?.substring(0,8) || ""}`,
+      quantity: it.quantity,
+      price: Number(it.price_at_purchase || it.price || 0),
+    }));
   }
 
   const order: Order = {
@@ -64,12 +97,7 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
     total_amount: Number(orderData.total_amount),
     customer_name: customerName,
     customer_email: customerEmail,
-    items: orderData.order_items.map((it: any) => ({
-      id: it.id,
-      product_name: productMap.get(it.product_id) || `Product ${it.product_id.substring(0,8)}`,
-      quantity: it.quantity,
-      price: Number(it.price_at_purchase || it.price || 0),
-    })),
+    items,
   };
 
   const doc = new jsPDF({
