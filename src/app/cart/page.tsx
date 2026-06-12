@@ -245,13 +245,13 @@ export default function CartPage() {
       doc.setTextColor(255, 255, 255); // white text
       doc.text("SALES & SERVICE", 27, 25);
 
-      // Center Details
+      // Center Details (Shifted from 92 to 104 to prevent overlap)
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.setTextColor(0);
-      doc.text("S.R. Mallaiah Complex, Beside Kapila Hotel,", 92, 15);
-      doc.text("Hyderabad Road, Nizamabad-503 001", 92, 19);
-      doc.text("E-mail: srinivasacomputers@hotmail.com", 92, 23);
+      doc.text("S.R. Mallaiah Complex, Beside Kapila Hotel,", 104, 15);
+      doc.text("Hyderabad Road, Nizamabad-503 001", 104, 19);
+      doc.text("E-mail: srinivasacomputers@hotmail.com", 104, 23);
 
       // Right Details
       doc.setFont("helvetica", "bold");

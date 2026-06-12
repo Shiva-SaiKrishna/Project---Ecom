@@ -31,15 +31,42 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
     .single();
   if (orderError) throw orderError;
 
+  let customerName = "Customer";
+  let customerEmail = "";
+
+  if (orderData.customer_id) {
+    const { data: customerData } = await supabase
+      .from("customers")
+      .select("full_name, email")
+      .eq("id", orderData.customer_id)
+      .single();
+    if (customerData) {
+      customerName = customerData.full_name || "Customer";
+      customerEmail = customerData.email || "";
+    }
+  }
+
+  // Fetch all products to map names
+  const { data: productsData } = await supabase
+    .from("products")
+    .select("id, name");
+  
+  const productMap = new Map();
+  if (productsData) {
+    productsData.forEach(p => {
+      productMap.set(p.id, p.name);
+    });
+  }
+
   const order: Order = {
     id: orderData.id,
     created_at: orderData.created_at,
     total_amount: Number(orderData.total_amount),
-    customer_name: orderData.customer_name || 'Customer',
-    customer_email: orderData.customer_email || '',
+    customer_name: customerName,
+    customer_email: customerEmail,
     items: orderData.order_items.map((it: any) => ({
       id: it.id,
-      product_name: it.product_name || `Product ${it.product_id.substring(0,8)}`,
+      product_name: productMap.get(it.product_id) || `Product ${it.product_id.substring(0,8)}`,
       quantity: it.quantity,
       price: Number(it.price_at_purchase || it.price || 0),
     })),
@@ -78,13 +105,13 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
   doc.setTextColor(255, 255, 255); // white text
   doc.text("SALES & SERVICE", 27, 25);
 
-  // Center Details
+  // Center Details (Shifted from 92 to 104 to prevent overlap)
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(0);
-  doc.text("S.R. Mallaiah Complex, Beside Kapila Hotel,", 92, 15);
-  doc.text("Hyderabad Road, Nizamabad-503 001", 92, 19);
-  doc.text("E-mail: srinivasacomputers@hotmail.com", 92, 23);
+  doc.text("S.R. Mallaiah Complex, Beside Kapila Hotel,", 104, 15);
+  doc.text("Hyderabad Road, Nizamabad-503 001", 104, 19);
+  doc.text("E-mail: srinivasacomputers@hotmail.com", 104, 23);
 
   // Right Details
   doc.setFont("helvetica", "bold");
