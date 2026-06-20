@@ -24,16 +24,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} h-full antialiased overflow-x-hidden w-full max-w-[100vw]`}>
       <body
-        className="min-h-full flex flex-col font-sans"
+        className="min-h-full flex flex-col font-sans overflow-x-hidden w-full max-w-[100vw]"
         suppressHydrationWarning
       >
         <CartProvider>
-          <Navbar />
-          <main className="flex-grow flex flex-col">{children}</main>
-          <Footer />
-          <Chatbot />
+          <div className="relative flex flex-col min-h-screen w-full max-w-[100vw] overflow-x-hidden">
+            <Navbar />
+            <main className="flex-grow flex flex-col">{children}</main>
+            <Footer />
+            <Chatbot />
+          </div>
         </CartProvider>
       </body>
     </html>

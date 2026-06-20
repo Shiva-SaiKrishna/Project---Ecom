@@ -178,6 +178,7 @@ export default function Chatbot() {
   return (
     <>
       <motion.button
+        aria-label="Toggle chat window"
         onClick={() => setIsOpen(!isOpen)}
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}

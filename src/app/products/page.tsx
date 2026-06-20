@@ -16,7 +16,6 @@ import {
   Battery,
   Camera,
   BadgeCheck,
-  MessageSquare,
   Loader2,
 } from "lucide-react";
 import Link from "next/link";
@@ -53,7 +52,7 @@ const allProducts = [
     category: "cash-counters",
     brand: "BANKOMAT",
     name: "BANKOMAT CURRENCY COUNTER",
-    image: "/ease-1000.png",
+    image: "/bankomat_counter.png",
     rating: 5.0,
     features: ["Heavy Duty", "Advanced UV Detection", "Bank Grade"],
     price: "Call for Price",
@@ -63,21 +62,12 @@ const allProducts = [
     category: "cash-counters",
     brand: "MARC",
     name: "MARC NOTE COUNTING MACHINE",
-    image: "/ease-1000.png",
+    image: "/marc_counter.png",
     rating: 5.0,
-    features: ["Fast Counting", "Counterfeit Alert", "Compact Design"],
+    features: ["Heavy Duty", "Fake Note Detection", "Batch Counting"],
     price: "Call for Price",
   },
-  {
-    id: 7,
-    category: "cash-counters",
-    brand: "GODREJ",
-    name: "GODREJ CASH COUNTER",
-    image: "/ease-1000.png",
-    rating: 5.0,
-    features: ["Reliable Service", "Dual Display", "Godrej Warranty"],
-    price: "Call for Price",
-  },
+
 
   // Laptops
   {
@@ -85,7 +75,7 @@ const allProducts = [
     category: "laptops",
     brand: "DELL",
     name: "Dell Inspiron 15 Laptop",
-    image: "/cat_laptops.png",
+    image: "/dell_inspiron.png",
     rating: 4.7,
     features: ["Latest Processors", "8GB/16GB RAM", "Full HD Display"],
     price: "Call for Price",
@@ -95,7 +85,7 @@ const allProducts = [
     category: "laptops",
     brand: "HP",
     name: "HP Pavilion 15 Laptop",
-    image: "/cat_laptops.png",
+    image: "/hp_pavilion.png",
     rating: 4.8,
     features: ["Sleek Modern Design", "Fast Charging", "Premium Audio"],
     price: "Call for Price",
@@ -105,7 +95,7 @@ const allProducts = [
     category: "laptops",
     brand: "LENOVO",
     name: "Lenovo IdeaPad Slim 3",
-    image: "/cat_laptops.png",
+    image: "/lenovo_ideapad.png",
     rating: 4.6,
     features: ["Thin & Light", "Great Battery Life", "Multiple Colors"],
     price: "Call for Price",
@@ -115,7 +105,7 @@ const allProducts = [
     category: "laptops",
     brand: "MSI",
     name: "MSI Modern 14 Laptop",
-    image: "/cat_laptops.png",
+    image: "/msi_modern_14.png",
     rating: 4.8,
     features: ["Ultra-Portable", "Backlit Keyboard", "Military-Grade"],
     price: "Call for Price",
@@ -125,7 +115,7 @@ const allProducts = [
     category: "laptops",
     brand: "ACER",
     name: "Acer Aspire 5 Laptop",
-    image: "/cat_laptops.png",
+    image: "/acer_aspire.png",
     rating: 4.5,
     features: ["Full HD IPS Display", "Multiple USB Ports", "Great Value"],
     price: "Call for Price",
@@ -137,7 +127,7 @@ const allProducts = [
     category: "desktops",
     brand: "DELL",
     name: "DELL OPTIPLEX DESKTOP",
-    image: "/cat_laptops.png",
+    image: "/dell_optiplex.png",
     rating: 5.0,
     features: ["Intel Core i5", "8GB RAM / 256GB SSD", "Professional Grade"],
     price: "Call for Price",
@@ -147,7 +137,7 @@ const allProducts = [
     category: "desktops",
     brand: "HP",
     name: "HP ELITEDESK DESKTOP",
-    image: "/cat_laptops.png",
+    image: "/hp_elitedesk.png",
     rating: 5.0,
     features: ["Sleek Design", "Powerful Performance", "Business Ready"],
     price: "Call for Price",
@@ -157,7 +147,7 @@ const allProducts = [
     category: "desktops",
     brand: "LENOVO",
     name: "LENOVO THINKCENTRE DESKTOP",
-    image: "/cat_laptops.png",
+    image: "/lenovo_thinkcentre.png",
     rating: 5.0,
     features: ["Space Saving", "Military Grade Tech", "Trusted Reliability"],
     price: "Call for Price",
@@ -169,7 +159,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "DELL GAMING",
     name: "Dell Latitude (Imported) i5/i7",
-    image: "/cat_laptops.png",
+    image: "/dell_latitude.png",
     rating: 4.8,
     features: ["Business Class", "Reliable Performance", "Durable Build"],
     price: "Call for Price",
@@ -179,7 +169,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "HP",
     name: "HP EliteBook (Imported) i5/i7",
-    image: "/cat_laptops.png",
+    image: "/hp_elitebook.png",
     rating: 4.9,
     features: [
       "Premium Sleek Build",
@@ -193,7 +183,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "ENTERPRISE",
     name: "Lenovo ThinkPad (Imported)",
-    image: "/cat_laptops.png",
+    image: "/lenovo_thinkpad.png",
     rating: 4.9,
     features: ["Legendary Keyboard", "Rugged Durability", "High Security"],
     price: "Call for Price",
@@ -203,7 +193,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "MSI GAMING",
     name: "MSI Gaming GF63",
-    image: "/cat_laptops.png",
+    image: "/msi_gaming.png",
     rating: 4.7,
     features: ["Dedicated Graphics", "High Refresh Rate", "Gaming Performance"],
     price: "Call for Price",
@@ -213,7 +203,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "DELL GAMING",
     name: "Dell G15 Gaming",
-    image: "/cat_laptops.png",
+    image: "/dell_g15.png",
     rating: 4.8,
     features: ["Powerful Specs", "RTX Graphics", "Advanced Cooling"],
     price: "Call for Price",
@@ -223,7 +213,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "ROG",
     name: "ASUS ROG STRIX G15",
-    image: "/cat_laptops.png",
+    image: "/asus_rog.png",
     rating: 4.9,
     features: ["AMD Ryzen 9", "RTX 3070", "300Hz Display"],
     price: "Call for Price",
@@ -233,7 +223,7 @@ const allProducts = [
     category: "gaming-setup",
     brand: "ALIENWARE",
     name: "Alienware m15 R7",
-    image: "/cat_laptops.png",
+    image: "/alienware.png",
     rating: 5.0,
     features: ["Intel i9", "RTX 3080 Ti", "Legendary Design"],
     price: "Call for Price",
@@ -250,6 +240,56 @@ const allProducts = [
     features: ["Night Vision IR", "HD 2.4MP", "Weatherproof"],
     price: "₹1,200",
   },
+  {
+    id: 41,
+    category: "cctv-cameras",
+    brand: "HIKVISION",
+    name: "Hikvision 2MP Bullet Camera",
+    image: "/hikvision_bullet_camera.png",
+    rating: 4.8,
+    features: ["Outdoor Weatherproof", "Smart IR", "Clear Day/Night"],
+    price: "Call for Price",
+  },
+  {
+    id: 42,
+    category: "cctv-cameras",
+    brand: "CPPLUS",
+    name: "CP Plus 4 Channel DVR",
+    image: "/cpplus_4ch_dvr.png",
+    rating: 5.0,
+    features: ["1080p Recording", "Remote Mobile Viewing", "H.265+ Compression"],
+    price: "Call for Price",
+  },
+  {
+    id: 43,
+    category: "cctv-cameras",
+    brand: "DAHUA",
+    name: "Dahua 8 Channel NVR",
+    image: "/dahua_8ch_nvr.png",
+    rating: 4.7,
+    features: ["4K Resolution Support", "IP Camera Support", "High Storage Capacity"],
+    price: "Call for Price",
+  },
+  {
+    id: 44,
+    category: "cctv-cameras",
+    brand: "TRUE VIEW",
+    name: "True View 4MP IP Camera",
+    image: "/trueview_ip_camera.png",
+    rating: 4.6,
+    features: ["PoE Support", "Wide Angle Lens", "Motion Detection"],
+    price: "Call for Price",
+  },
+  {
+    id: 45,
+    category: "cctv-cameras",
+    brand: "ACTIVEPIXEL",
+    name: "ActivePixel Wi-Fi PTZ Camera",
+    image: "/activepixel_ptz_camera.png",
+    rating: 4.9,
+    features: ["360 Degree Rotation", "Two-Way Audio", "Wireless Setup"],
+    price: "Call for Price",
+  },
 
   // Laptop Accessories
   {
@@ -257,7 +297,7 @@ const allProducts = [
     category: "laptop-accessories",
     brand: "FINGERS",
     name: "Fingers Wireless Mouse",
-    image: "/cat_laptops.png",
+    image: "/fingers_wireless_mouse.png",
     rating: 4.5,
     features: ["Ergonomic Design", "Long Battery Life", "Precise Tracking"],
     price: "₹450",
@@ -267,7 +307,7 @@ const allProducts = [
     category: "laptop-accessories",
     brand: "ZEBRONICS",
     name: "Gaming Keyboard RGB",
-    image: "/cat_laptops.png",
+    image: "/gaming_keyboard_rgb.png",
     rating: 4.6,
     features: ["Multi-color Backlight", "Mechanical Feel", "Durable Build"],
     price: "₹1,200",
@@ -279,7 +319,7 @@ const allProducts = [
     category: "ups-backups",
     brand: "CYBERPOWER",
     name: "CyberPower 600VA UPS",
-    image: "/cat_ups.png",
+    image: "/cyberpower_600va_ups.png",
     rating: 4.7,
     features: [
       "Reliable Battery Backup",
@@ -293,7 +333,7 @@ const allProducts = [
     category: "ups-backups",
     brand: "CYBERPOWER",
     name: "CyberPower 1000VA UPS",
-    image: "/cat_ups.png",
+    image: "/cyberpower_1000va_ups.png",
     rating: 4.8,
     features: ["Extended Runtime", "LCD Status Display", "Professional Grade"],
     price: "Call for Price",
@@ -525,7 +565,7 @@ function ProductEnquiryModal({
             <h2 className="text-xl font-black uppercase tracking-tighter mb-1 italic">
               Product Enquiry
             </h2>
-            <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mb-6">
+            <p className="text-xs text-gray-500 font-bold uppercase tracking-widest mb-6">
               {product.name}
             </p>
 
@@ -579,13 +619,13 @@ function ProductReviewsModal({
   isOpen,
   onClose,
 }: {
-  product: any;
+  product: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]); // eslint-disable-line @typescript-eslint/no-explicit-any
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
   const [hasBought, setHasBought] = useState(false);
   
   const [rating, setRating] = useState(5);
@@ -632,6 +672,7 @@ function ProductReviewsModal({
     };
     
     fetchReviewsAndAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, product.id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -661,7 +702,7 @@ function ProductReviewsModal({
       setComment("");
       setRating(5);
       alert("Review posted successfully!");
-    } catch (err: any) {
+    } catch (err: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
       alert(err.message || "Failed to post review");
     } finally {
       setSubmitting(false);
@@ -701,7 +742,7 @@ function ProductReviewsModal({
                       <BadgeCheck className="w-3 h-3" /> Verified Buyer
                     </div>
                   ) : (
-                    <p className="text-xs text-gray-500 mb-4 font-medium italic">You haven't purchased this item yet, but you can still leave a review.</p>
+                    <p className="text-xs text-gray-500 mb-4 font-medium italic">{"You haven't purchased this item yet, but you can still leave a review."}</p>
                   )}
 
                   <div className="mb-4">
@@ -747,7 +788,7 @@ function ProductReviewsModal({
                 <h3 className="text-sm font-black uppercase tracking-widest">Recent Reviews ({reviews.length})</h3>
                 
                 {reviews.length === 0 ? (
-                  <p className="text-sm text-gray-400 font-medium py-8 text-center">No reviews yet. Be the first to review!</p>
+                  <p className="text-sm text-gray-500 font-medium py-8 text-center">No reviews yet. Be the first to review!</p>
                 ) : (
                   reviews.map(review => (
                     <div key={review.id} className="border-b border-gray-100 pb-6">
@@ -757,7 +798,7 @@ function ProductReviewsModal({
                             {review.customers?.name || "Customer"} 
                             <BadgeCheck className="w-4 h-4 text-green-600" />
                           </p>
-                          <p className="text-[10px] text-gray-400 font-bold tracking-widest mt-1">
+                          <p className="text-[10px] text-gray-500 font-bold tracking-widest mt-1">
                             {new Date(review.created_at).toLocaleDateString("en-IN")}
                           </p>
                         </div>
@@ -808,6 +849,7 @@ function ProductCard({
             fill
             className="object-contain p-6 transition-transform duration-500 group-hover:scale-110"
             sizes="300px"
+            priority={product.id <= 6}
           />
         </div>
 
@@ -821,7 +863,7 @@ function ProductCard({
                 <Star key={i} className="w-3 h-3 fill-[#f5a623] text-[#f5a623]" />
               ))}
             </div>
-            <span className="text-[11px] text-gray-400 ml-1 font-bold group-hover/rating:text-[#0050d1]">
+            <span className="text-[11px] text-gray-500 ml-1 font-bold group-hover/rating:text-[#0050d1]">
               Reviews
             </span>
           </button>
@@ -888,7 +930,7 @@ function ProductCard({
 function ProductsContent() {
   const searchParams = useSearchParams();
   const [selectedBrands, setSelectedBrands] = useState<Record<string, string>>({});
-  const [dbProducts, setDbProducts] = useState<any[]>([]);
+  const [dbProducts, setDbProducts] = useState<any[]>([]); // eslint-disable-line @typescript-eslint/no-explicit-any
   const supabase = createClient();
   
   // NEW FILTERS STATE
@@ -914,7 +956,7 @@ function ProductsContent() {
   ];
 
   // Apply Search, Category, and Sort Filters
-  const getPriceValue = (price: any) => {
+  const getPriceValue = (price: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     if (typeof price === "number") return price;
     if (typeof price === "string") {
       const num = parseInt(price.replace(/[^\d]/g, ""), 10);
@@ -963,7 +1005,7 @@ function ProductsContent() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 pt-10 pb-16">
         <div className="max-w-7xl mx-auto px-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">
             Home / Our Products
           </p>
           <h1 className="text-4xl font-black text-[#1a1a1a] mb-2 uppercase tracking-tighter">
@@ -981,7 +1023,7 @@ function ProductsContent() {
         <div className="w-full md:w-64 shrink-0 space-y-8">
           {/* Search */}
           <div>
-            <h3 className="text-sm font-black uppercase tracking-widest mb-3">Search</h3>
+            <h2 className="text-sm font-black uppercase tracking-widest mb-3">Search</h2>
             <input 
               type="text" 
               placeholder="Search products..." 
@@ -993,7 +1035,7 @@ function ProductsContent() {
 
           {/* Categories */}
           <div>
-            <h3 className="text-sm font-black uppercase tracking-widest mb-3">Categories</h3>
+            <h2 className="text-sm font-black uppercase tracking-widest mb-3">Categories</h2>
             <div className="space-y-2">
               <button 
                 onClick={() => setActiveCategory("all")}
@@ -1015,8 +1057,9 @@ function ProductsContent() {
 
           {/* Sort */}
           <div>
-            <h3 className="text-sm font-black uppercase tracking-widest mb-3">Sort By</h3>
+            <h2 className="text-sm font-black uppercase tracking-widest mb-3">Sort By</h2>
             <select 
+              aria-label="Sort products"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="w-full border border-gray-200 p-3 text-sm outline-none focus:border-[#0050d1] uppercase tracking-wider font-bold text-gray-700 bg-white"
@@ -1038,7 +1081,7 @@ function ProductsContent() {
                 ))
               ) : (
                 <div className="col-span-full bg-white p-12 text-center border border-gray-200">
-                  <p className="text-gray-400 font-bold uppercase tracking-widest">No products found matching your filters.</p>
+                  <p className="text-gray-500 font-bold uppercase tracking-widest">No products found matching your filters.</p>
                   <button 
                     onClick={() => { setSearchQuery(""); setActiveCategory("all"); setSortBy("featured"); }}
                     className="mt-6 bg-[#0050d1] text-white px-6 py-3 font-black text-[10px] uppercase tracking-widest"
@@ -1064,7 +1107,7 @@ function ProductsContent() {
                       <h2 className="text-2xl font-black text-[#1a1a1a] uppercase tracking-tighter">
                         {section.title}
                       </h2>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">
                         {section.subtitle}
                       </p>
                     </div>

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { Loader2, TrendingUp, Package, Users, DollarSign, ShieldAlert } from "lucide-react";
+import { Loader2, TrendingUp, Package, Users, IndianRupee, ShieldAlert, Plus } from "lucide-react";
+import DayWiseReport from "@/components/admin/DayWiseReport";
 
 const ADMIN_EMAIL = "banswadashivasaikrishna@gmail.com";
 
@@ -21,6 +22,7 @@ export default function AdminDashboard() {
 
       // 1. Verify Admin Auth
       const { data: { user } } = await supabase.auth.getUser();
+      
       if (!user || user.email !== ADMIN_EMAIL) {
         router.push("/");
         return;
@@ -31,7 +33,7 @@ export default function AdminDashboard() {
       // 2. Fetch Data for Dashboard
       const { data: ordersData } = await supabase
         .from("orders")
-        .select("*, customers(name, email), order_items(quantity, price_at_purchase)")
+        .select("*")
         .order("created_at", { ascending: false });
 
       if (ordersData) {
@@ -85,6 +87,24 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <div className="flex-1">
+            <DayWiseReport />
+          </div>
+          <button
+            onClick={() => router.push("/admin/offline-sale")}
+            className="bg-[#1a1a1a] hover:bg-[#0050d1] text-white px-8 py-6 shadow-sm border border-gray-100 flex items-center justify-center gap-3 transition-colors rounded-sm group md:w-auto w-full h-[98px]"
+          >
+            <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+              <Plus className="w-5 h-5 text-white" />
+            </div>
+            <div className="text-left">
+              <h2 className="text-sm font-black uppercase tracking-widest text-white">Add Offline Sale</h2>
+              <p className="text-[10px] text-gray-400 font-medium mt-1">Log a walk-in purchase</p>
+            </div>
+          </button>
+        </div>
+
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {/* Revenue Card */}
@@ -94,7 +114,7 @@ export default function AdminDashboard() {
               <h3 className="text-3xl font-black text-[#1a1a1a]">₹{stats.revenue.toLocaleString("en-IN")}</h3>
             </div>
             <div className="w-12 h-12 bg-blue-50 flex items-center justify-center rounded-full">
-              <DollarSign className="w-6 h-6 text-[#0050d1]" />
+              <IndianRupee className="w-6 h-6 text-[#0050d1]" />
             </div>
           </div>
           
@@ -156,8 +176,12 @@ export default function AdminDashboard() {
                         })}
                       </td>
                       <td className="p-4">
-                        <p className="text-sm font-black text-[#1a1a1a]">{order.customers?.name || "Unknown"}</p>
-                        <p className="text-[10px] text-gray-400">{order.customers?.email || "No email"}</p>
+                        <p className="text-sm font-black text-[#1a1a1a]">
+                          {order.delivery_address?.match(/Customer:\s*([^|]+)/)?.[1]?.trim() || "Customer"}
+                        </p>
+                        <p className="text-[10px] text-gray-400">
+                          {order.delivery_address?.startsWith("IN-STORE:") ? "Walk-in Purchase" : "Website Order"}
+                        </p>
                       </td>
                       <td className="p-4 text-sm font-black text-[#0050d1]">₹{order.total_amount?.toLocaleString("en-IN")}</td>
                       <td className="p-4">

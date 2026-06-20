@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { generateInvoicePdf } from "@/lib/invoice";
 
 // Initialize Resend with API Key from env
 const resend = new Resend(process.env.RESEND_API_KEY || "re_mock_key");
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
       </tr>
     `).join("");
 
+    // Generate the PDF Invoice
+    const invoiceBuffer = await generateInvoicePdf(orderId);
+
     const data = await resend.emails.send({
       from: `Srinivasa Computers <${fromEmail}>`,
       to: [email],
@@ -44,6 +48,7 @@ export async function POST(request: Request) {
           <div style="padding: 32px;">
             <h2 style="font-size: 20px; color: #1a1a1a; margin-top: 0;">Order Receipt</h2>
             <p style="color: #666; font-size: 14px;">Order ID: <strong>#${orderId}</strong></p>
+            <p style="color: #666; font-size: 14px;">We have attached your official PDF invoice to this email.</p>
             
             <table style="width: 100%; border-collapse: collapse; margin-top: 24px;">
               <thead>
@@ -71,6 +76,12 @@ export async function POST(request: Request) {
           </div>
         </div>
       `,
+      attachments: [
+        {
+          filename: `Invoice-${orderId.substring(0, 8)}.pdf`,
+          content: Buffer.from(invoiceBuffer),
+        }
+      ]
     });
 
     return NextResponse.json({ success: true, data });

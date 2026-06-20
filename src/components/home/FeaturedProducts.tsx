@@ -208,6 +208,7 @@ export default function FeaturedProducts() {
                     fill
                     sizes="(max-width: 768px) 300px, 400px"
                     className="object-contain"
+                    priority={product.id === 1 || product.id === 2 || product.id === 3}
                   />
                 </div>
                 <div className="absolute inset-0 bg-[#0050d1]/0 group-hover:bg-[#0050d1]/5 transition-colors duration-500"></div>
@@ -221,7 +222,7 @@ export default function FeaturedProducts() {
                       className="w-3 h-3 fill-[#f5a623] text-[#f5a623]"
                     />
                   ))}
-                  <span className="text-[10px] text-gray-400 ml-1 font-bold">
+                  <span className="text-[10px] text-gray-500 ml-1 font-bold">
                     ({product.rating})
                   </span>
                 </div>
@@ -248,7 +249,7 @@ export default function FeaturedProducts() {
                       {product.price}
                     </span>
                     <Link
-                      className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-[#0050d1] flex items-center gap-1 transition-colors"
+                      className="text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-[#0050d1] flex items-center gap-1 transition-colors"
                       href="/contact"
                     >
                       Details <ArrowRight className="w-3 h-3" />

@@ -24,6 +24,8 @@ export default function ContactPage() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [showDirections, setShowDirections] = useState(false);
+  const [mapUrl, setMapUrl] = useState("https://maps.google.com/maps?q=Pragathi+Nagar+S+R+Mallaiah+COMPLEX+sri+srinivasa+computers+,+beside+Kapila+HOTEL,+Nizamabad,+Telangana+503003&t=&z=15&ie=UTF8&iwloc=&output=embed");
 
   const supabase = createClient();
 
@@ -91,11 +93,11 @@ export default function ContactPage() {
                 Our Location
               </h3>
               <p className="text-sm text-gray-500 font-medium leading-relaxed">
-                Beside Kapila Hotel, Hyd-Road,
+                Pragathi Nagar S R Mallaiah COMPLEX
                 <br />
-                Pragati Nagar, Nizamabad,
+                sri srinivasa computers, beside Kapila HOTEL,
                 <br />
-                Telangana - 503001
+                Nizamabad, Telangana 503003
               </p>
             </div>
 
@@ -272,32 +274,41 @@ export default function ContactPage() {
         </div>
       </div>
 
-      {/* Map Placeholder */}
-      <div className="h-96 bg-[#e5e5e5] relative flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 grayscale opacity-50">
-          <Image
-            src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5ce?auto=format&fit=crop&w=1200&q=80"
-            alt="Map Background"
-            fill
-            className="object-cover"
-          />
-        </div>
-        <div className="relative z-10 bg-white p-6 border border-gray-200 shadow-xl max-w-xs text-center">
-          <MapPin className="w-8 h-8 text-[#0050d1] mx-auto mb-4" />
-          <h3 className="text-sm font-black text-[#1a1a1a] uppercase tracking-widest mb-2">
-            Visit Our Store
-          </h3>
-          <p className="text-xs text-gray-500 font-medium mb-4">
-            Pragati Nagar, Nizamabad, Telangana
-          </p>
-          <a
-            href="https://maps.google.com"
-            target="_blank"
-            className="text-[10px] font-black text-[#0050d1] uppercase hover:underline"
-          >
-            Get Directions
-          </a>
-        </div>
+      {/* Interactive Google Map */}
+      <div className="h-[500px] w-full relative border-t border-gray-200 group">
+        <iframe
+          src={mapUrl}
+          width="100%"
+          height="100%"
+          style={{ border: 0 }}
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="absolute inset-0 grayscale hover:grayscale-0 transition-all duration-700"
+        ></iframe>
+        
+        {/* Floating Info Box - Centered at Bottom */}
+        {!showDirections && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 bg-white p-6 border border-gray-200 shadow-2xl min-w-[280px] text-center flex flex-col items-center">
+            <MapPin className="w-8 h-8 text-[#0050d1] mb-3 animate-bounce" />
+            <h3 className="text-sm font-black text-[#1a1a1a] uppercase tracking-widest mb-1">
+              Visit Our Store
+            </h3>
+            <p className="text-[10px] text-gray-500 font-medium mb-4 leading-relaxed">
+              Pragathi Nagar S R Mallaiah COMPLEX<br />sri srinivasa computers, beside Kapila HOTEL,<br />Nizamabad, Telangana 503003
+            </p>
+            <button
+              onClick={() => {
+                setShowDirections(true);
+                // Switch iframe to a directions view targeting our store
+                setMapUrl("https://maps.google.com/maps?f=d&source=s_d&saddr=&daddr=Pragathi+Nagar+S+R+Mallaiah+COMPLEX+sri+srinivasa+computers+,+beside+Kapila+HOTEL,+Nizamabad,+Telangana+503003&hl=en&output=embed");
+              }}
+              className="bg-[#0050d1] text-white text-[10px] font-black uppercase tracking-widest px-6 py-3 rounded-sm hover:bg-[#1a1a1a] transition-colors w-full"
+            >
+              Get Directions
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

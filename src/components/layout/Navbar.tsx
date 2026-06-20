@@ -32,7 +32,7 @@ export default function Navbar() {
         setUser({
           name: user.user_metadata?.full_name || user.email?.split("@")[0],
           email: user.email,
-          isAdmin: false,
+          isAdmin: user.email === "banswadashivasaikrishna@gmail.com",
         });
       } else {
         setUser(null);
@@ -49,7 +49,7 @@ export default function Navbar() {
               session.user.user_metadata?.full_name ||
               session.user.email?.split("@")[0],
             email: session.user.email,
-            isAdmin: false,
+            isAdmin: session.user.email === "banswadashivasaikrishna@gmail.com",
           });
         } else {
           setUser(null);
@@ -72,8 +72,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
       {/* Top Bar */}
       <div className="bg-[#1a1a1a] text-white text-[11px] py-1">
-        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
-          <span>No. 1 Cash Handling Products — Nizamabad, Telangana</span>
+        <div className="max-w-7xl mx-auto px-4 flex justify-center sm:justify-between items-center">
+          <span className="hidden sm:inline">No. 1 Cash Handling Products — Nizamabad, Telangana</span>
           <div className="flex items-center gap-4">
             <a href="tel:9440502488" className="flex items-center gap-1">
               <Phone className="w-3 h-3" /> 9440502488
@@ -87,14 +87,14 @@ export default function Navbar() {
       {/* Main Nav */}
       <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
         <Link className="flex items-center gap-2" href="/">
-          <div className="w-10 h-10 bg-[#0050d1] flex items-center justify-center rounded-sm">
-            <span className="text-white font-black text-lg">SC</span>
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#0050d1] flex items-center justify-center rounded-sm shrink-0">
+            <span className="text-white font-black text-base sm:text-lg">SC</span>
           </div>
-          <div>
-            <div className="text-xl font-black text-[#1a1a1a] leading-none tracking-tight">
+          <div className="truncate">
+            <div className="text-lg sm:text-xl font-black text-[#1a1a1a] leading-none tracking-tight truncate">
               SRINIVASA <span className="text-[#0050d1]">COMPUTERS</span>
             </div>
-            <div className="text-[11px] text-gray-500 font-bold leading-none mt-1 uppercase">
+            <div className="text-[9px] sm:text-[11px] text-gray-500 font-bold leading-none mt-1 uppercase truncate">
               Cash Handling & IT Solutions
             </div>
           </div>
@@ -210,6 +210,7 @@ export default function Navbar() {
 
         {/* Mobile Toggle */}
         <button
+          aria-label="Toggle mobile menu"
           className="lg:hidden p-2 text-gray-700"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
